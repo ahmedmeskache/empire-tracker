@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>Empire — Body · Mind · Money</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111111;
+  --bg3: #1a1a1a;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0ede8;
+  --text2: #888880;
+  --text3: #555550;
+  --purple: #c4b5fd;
+  --purple-dim: rgba(196,181,253,0.12);
+  --green: #6ee7b7;
+  --green-dim: rgba(110,231,183,0.12);
+  --amber: #fcd34d;
+  --amber-dim: rgba(252,211,77,0.12);
+  --red: #f87171;
+  --accent: #c4b5fd;
+  --r: 10px;
+  --r-sm: 6px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+body { padding-bottom: calc(80px + var(--safe-bottom)); }
+
+/* ── scrollbar ── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ── header ── */
+.hdr {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 0.5px solid var(--border);
+  padding: 14px 20px 10px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+}
+.hdr-logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--text); }
+.hdr-logo span { color: var(--purple); }
+.hdr-week { display: flex; align-items: center; gap: 8px; }
+.hdr-week button { width: 28px; height: 28px; border-radius: 50%; border: 0.5px solid var(--border2); background: var(--bg3); color: var(--text); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.hdr-week button:active { background: var(--bg2); transform: scale(0.94); }
+.hdr-week .wk { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text2); min-width: 52px; text-align: center; }
+
+/* ── bottom nav ── */
+.bnav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(10,10,10,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 0.5px solid var(--border);
+  display: flex;
+  padding-bottom: var(--safe-bottom);
+}
+.bnav-btn {
+  flex: 1; padding: 10px 4px 12px; background: none; border: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: var(--text3); transition: color 0.15s;
+}
+.bnav-btn.on { color: var(--text); }
+.bnav-btn svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bnav-btn .bnav-label { font-size: 10px; font-weight: 500; letter-spacing: 0.3px; }
+.bnav-btn .bnav-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--purple); display: none; }
+.bnav-btn.on .bnav-dot { display: block; }
+
+/* ── pages ── */
+.page { display: none; padding: 0 0 20px; animation: fadein 0.2s ease; }
+.page.on { display: block; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ── sections / spacing ── */
+.section { padding: 20px; border-bottom: 0.5px solid var(--border); }
+.section:last-child { border-bottom: none; }
+.section-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1.5px;
+  color: var(--text2); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.section-title .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+/* ── metric grid ── */
+.mg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0; }
+.mg-3 { grid-template-columns: 1fr 1fr 1fr; }
+.mc {
+  background: var(--bg2); border-radius: var(--r); padding: 14px;
+  border: 0.5px solid var(--border);
+}
+.mc-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.mc-val { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; color: var(--text); }
+.mc-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.mc.purple { border-color: rgba(196,181,253,0.2); }
+.mc.purple .mc-val { color: var(--purple); }
+.mc.green { border-color: rgba(110,231,183,0.2); }
+.mc.green .mc-val { color: var(--green); }
+.mc.amber { border-color: rgba(252,211,77,0.2); }
+.mc.amber .mc-val { color: var(--amber); }
+
+/* ── progress bars ── */
+.prog { margin-bottom: 14px; }
+.prog-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+.prog-head .pl { color: var(--text2); }
+.prog-head .pv { font-family: 'DM Mono', monospace; color: var(--text); }
+.prog-track { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 2px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+
+/* ── big score ring ── */
+.rings-row { display: flex; justify-content: space-around; padding: 10px 0 4px; }
+.ring-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ring-item .rl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; }
+.ring-item .rv { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; }
+
+/* ── form inputs ── */
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: block; }
+.form-input {
+  width: 100%; background: var(--bg3); border: 0.5px solid var(--border2);
+  border-radius: var(--r-sm); padding: 11px 14px;
+  color: var(--text); font-family: 'DM Mono', monospace; font-size: 15px;
+  outline: none; transition: border-color 0.15s;
+  -webkit-appearance: none; appearance: none;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--text3); }
+.slider-wrap { display: flex; align-items: center; gap: 12px; }
+.slider-wrap input[type=range] {
+  flex: 1; -webkit-appearance: none; appearance: none; height: 4px;
+  background: var(--bg3); border-radius: 2px; outline: none;
+}
+.slider-wrap input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: none;
+}
+.slider-val { font-family: 'DM Mono', monospace; font-size: 15px; color: var(--text); min-width: 36px; text-align: right; }
+.form-textarea {
+  width: 100%; background: var(--bg3); border: 0.5px solid var(--border2);
+  border-radius: var(--r-sm); padding: 11px 14px;
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.5;
+  outline: none; resize: none; min-height: 80px; transition: border-color 0.15s;
+}
+.form-textarea:focus { border-color: var(--accent); }
+.form-textarea::placeholder { color: var(--text3); }
+
+/* ── save button ── */
+.save-btn {
+  width: 100%; padding: 14px; border-radius: var(--r);
+  background: var(--purple-dim); border: 1px solid var(--purple);
+  color: var(--purple); font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px; letter-spacing: 2px; cursor: pointer; transition: all 0.15s;
+}
+.save-btn:active { transform: scale(0.98); background: rgba(196,181,253,0.2); }
+.save-btn.green-btn { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.save-btn.amber-btn { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+
+/* ── checklist ── */
+.checklist { display: flex; flex-direction: column; gap: 8px; }
+.ci {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: var(--r-sm); padding: 12px 14px; cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+  -webkit-user-select: none; user-select: none;
+}
+.ci:active { background: var(--bg3); }
+.ci.done { border-color: rgba(110,231,183,0.25); background: rgba(110,231,183,0.04); }
+.ci-box {
+  width: 20px; height: 20px; flex-shrink: 0; border-radius: 5px;
+  border: 1.5px solid var(--border2); display: flex; align-items: center;
+  justify-content: center; transition: all 0.15s; margin-top: 1px;
+}
+.ci.done .ci-box { background: var(--green); border-color: var(--green); }
+.ci-check-icon { display: none; }
+.ci.done .ci-check-icon { display: block; }
+.ci-text { font-size: 14px; line-height: 1.4; color: var(--text); flex: 1; }
+.ci.done .ci-text { color: var(--text3); text-decoration: line-through; }
+.ci-cat { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--text3); margin-top: 3px; }
+
+/* ── badge ── */
+.badge {
+  font-size: 10px; font-family: 'DM Mono', monospace; padding: 3px 8px;
+  border-radius: 20px; letter-spacing: 0.5px;
+}
+.badge-p { background: var(--purple-dim); color: var(--purple); border: 0.5px solid rgba(196,181,253,0.3); }
+.badge-g { background: var(--green-dim); color: var(--green); border: 0.5px solid rgba(110,231,183,0.3); }
+.badge-a { background: var(--amber-dim); color: var(--amber); border: 0.5px solid rgba(252,211,77,0.3); }
+
+/* ── card ── */
+.card {
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: var(--r); padding: 16px;
+}
+
+/* ── divider ── */
+.divider { height: 0.5px; background: var(--border); margin: 0; }
+
+/* ── row ── */
+.row-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+.row-item:last-child { border-bottom: none; }
+.ri-label { font-size: 13px; color: var(--text2); }
+.ri-val { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text); }
+
+/* ── quote ── */
+.quote {
+  border-left: 2px solid var(--purple); padding: 10px 16px;
+  font-style: italic; font-size: 13px; color: var(--text2); line-height: 1.6;
+  background: var(--purple-dim); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+
+/* ── chart wrap ── */
+.chart-wrap { position: relative; width: 100%; }
+
+/* ── log entries ── */
+.log-entry { padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+.log-entry:last-child { border-bottom: none; }
+.log-week { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); margin-bottom: 4px; }
+.log-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+/* ── toast ── */
+.toast {
+  position: fixed; bottom: calc(90px + var(--safe-bottom)); left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--bg3); border: 0.5px solid var(--border2);
+  color: var(--text); font-size: 13px; padding: 10px 20px; border-radius: 20px;
+  opacity: 0; transition: all 0.3s; z-index: 200; white-space: nowrap; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── phase indicator ── */
+.phase-bar { display: flex; gap: 4px; margin-bottom: 16px; }
+.phase-seg {
+  flex: 1; height: 3px; border-radius: 2px; background: var(--bg3);
+  transition: background 0.3s;
+}
+.phase-seg.on { background: var(--purple); }
+.phase-seg.done { background: var(--green); }
+
+/* ── overview hero ── */
+.hero { padding: 24px 20px 20px; }
+.hero-week { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
+.hero-phase { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 2px; color: var(--text); line-height: 1; }
+.hero-sub { font-size: 13px; color: var(--text2); margin-top: 6px; }
+
+/* ── week task summary ── */
+.task-summary { display: flex; gap: 8px; }
+.task-pill {
+  flex: 1; padding: 10px 8px; border-radius: var(--r-sm);
+  text-align: center; border: 0.5px solid var(--border);
+  background: var(--bg2);
+}
+.task-pill-num { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; }
+.task-pill-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+/* ── streak ── */
+.streak-wrap { display: flex; gap: 4px; flex-wrap: wrap; }
+.streak-day {
+  width: 36px; height: 36px; border-radius: 6px; border: 0.5px solid var(--border);
+  background: var(--bg3); display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace;
+  flex-direction: column; gap: 2px;
+}
+.streak-day.done { background: rgba(110,231,183,0.1); border-color: rgba(110,231,183,0.3); color: var(--green); }
+.streak-day .sd-num { font-size: 11px; font-weight: 500; }
+.streak-day .sd-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--green); display: none; }
+.streak-day.done .sd-dot { display: block; }
+
+/* number inputs on mobile */
+input[type=number] { -moz-appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="hdr">
+  <div class="hdr-logo">EMPIRE<span>.</span></div>
+  <div class="hdr-week">
+    <button onclick="changeWeek(-1)" aria-label="Previous week">&#8249;</button>
+    <span class="wk" id="wk-label">WK 01 / 20</span>
+    <button onclick="changeWeek(1)" aria-label="Next week">&#8250;</button>
+  </div>
+</header>
+
+<!-- Pages -->
+<main>
+
+<!-- ── OVERVIEW ── -->
+<div id="page-home" class="page on">
+  <div class="hero">
+    <div class="hero-week" id="ov-week-label">Week 1 of 20</div>
+    <div class="hero-phase" id="ov-phase">Foundation</div>
+    <div class="hero-sub" id="ov-sub">Build your habits. Start your engine.</div>
+  </div>
+
+  <div class="phase-bar" id="phase-bar" style="padding: 0 20px; margin-bottom: 20px;"></div>
+
+  <div class="section">
+    <div class="quote" id="ov-quote">"The secret of getting ahead is getting started." — Mark Twain</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--text2)"></span>This week at a glance</div>
+    <div class="mg" style="margin-bottom: 16px;">
+      <div class="mc purple">
+        <div class="mc-label">Weight</div>
+        <div class="mc-val" id="ov-weight">130 kg</div>
+        <div class="mc-sub" id="ov-wdiff">start</div>
+      </div>
+      <div class="mc amber">
+        <div class="mc-label">Revenue</div>
+        <div class="mc-val" id="ov-rev">$0</div>
+        <div class="mc-sub" id="ov-revtotal">lifetime total</div>
+      </div>
+    </div>
+    <div class="mg" style="margin-bottom: 0;">
+      <div class="mc">
+        <div class="mc-label">Mindset</div>
+        <div class="mc-val" id="ov-mind">—</div>
+        <div class="mc-sub">score / 10</div>
+      </div>
+      <div class="mc">
+        <div class="mc-label">Tasks</div>
+        <div class="mc-val" id="ov-tasks">0/18</div>
+        <div class="mc-sub">completed</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>3-pillar score</div>
+    <div class="rings-row" id="pillar-rings"></div>
+    <div style="margin-top: 20px;">
+      <div class="prog">
+        <div class="prog-head"><span class="pl">Body</span><span class="pv" id="pp-pct">0%</span></div>
+        <div class="prog-track"><div class="prog-fill" id="pp-bar" style="background:var(--purple);width:0%"></div></div>
+      </div>
+      <div class="prog">
+        <div class="prog-head"><span class="pl">Mind</span><span class="pv" id="mm-pct">0%</span></div>
+        <div class="prog-track"><div class="prog-fill" id="mm-bar" style="background:var(--green);width:0%"></div></div>
+      </div>
+      <div class="prog" style="margin-bottom:0">
+        <div class="prog-head"><span class="pl">Money</span><span class="pv" id="ag-pct">0%</span></div>
+        <div class="prog-track"><div class="prog-fill" id="ag-bar" style="background:var(--amber);width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>20-week trend</div>
+    <div class="chart-wrap" style="height:180px">
+      <canvas id="overviewChart" role="img" aria-label="Weight and revenue trend over 20 weeks"></canvas>
+    </div>
+    <div style="display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--text3)">
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:2px;background:var(--purple);display:inline-block"></span>Weight</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:2px;background:var(--amber);display:inline-block;border-top:2px dashed var(--amber);height:0"></span>Revenue</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--amber)"></span>Weekly task snapshot</div>
+    <div class="task-summary">
+      <div class="task-pill">
+        <div class="task-pill-num" id="snap-phys" style="color:var(--purple)">0/7</div>
+        <div class="task-pill-label">Body</div>
+      </div>
+      <div class="task-pill">
+        <div class="task-pill-num" id="snap-mind" style="color:var(--green)">0/5</div>
+        <div class="task-pill-label">Mind</div>
+      </div>
+      <div class="task-pill">
+        <div class="task-pill-num" id="snap-money" id="snap-money" style="color:var(--amber)">0/6</div>
+        <div class="task-pill-label">Money</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PHYSIQUE ── -->
+<div id="page-body" class="page">
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Log physique — week <span id="phys-wk-num">1</span></div>
+    <div class="form-group">
+      <label class="form-label">Weight (kg)</label>
+      <input class="form-input" type="number" id="inp-weight" inputmode="decimal" step="0.1" min="60" max="200" placeholder="e.g. 128.5">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Waist (cm)</label>
+      <input class="form-input" type="number" id="inp-waist" inputmode="decimal" step="0.5" min="60" max="180" placeholder="e.g. 104">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Workouts completed — <span id="wo-val">0</span></label>
+      <div class="slider-wrap"><input type="range" min="0" max="6" step="1" value="0" id="inp-workouts" oninput="document.getElementById('wo-val').textContent=this.value"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Avg daily calories</label>
+      <input class="form-input" type="number" id="inp-cals" inputmode="numeric" min="1000" max="5000" placeholder="e.g. 2250">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Avg sleep (h) — <span id="sl-val">7</span>h</label>
+      <div class="slider-wrap"><input type="range" min="3" max="11" step="0.5" value="7" id="inp-sleep" oninput="document.getElementById('sl-val').textContent=this.value"></div>
+    </div>
+    <button class="save-btn" onclick="savePhysique()">SAVE WEEK</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Stats</div>
+    <div class="mg mg-3">
+      <div class="mc purple"><div class="mc-label">Weight</div><div class="mc-val" id="p-weight">—</div></div>
+      <div class="mc"><div class="mc-label">Lost</div><div class="mc-val" id="p-lost" style="color:var(--green)">—</div></div>
+      <div class="mc"><div class="mc-label">Workouts</div><div class="mc-val" id="p-wo">—</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Weight trend</div>
+    <div class="chart-wrap" style="height:160px">
+      <canvas id="weightChart" role="img" aria-label="Weight trend chart"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Week <span id="phys-tasks-wk">1</span> body tasks</div>
+    <div class="checklist" id="phys-checks"></div>
+  </div>
+</div>
+
+<!-- ── MINDSET ── -->
+<div id="page-mind" class="page">
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>Log mindset — week <span id="mind-wk-num">1</span></div>
+    <div class="form-group">
+      <label class="form-label">Mood — <span id="mood-val">5</span>/10</label>
+      <div class="slider-wrap"><input type="range" min="1" max="10" step="1" value="5" id="inp-mood" oninput="document.getElementById('mood-val').textContent=this.value"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Focus — <span id="focus-val">5</span>/10</label>
+      <div class="slider-wrap"><input type="range" min="1" max="10" step="1" value="5" id="inp-focus" oninput="document.getElementById('focus-val').textContent=this.value"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Discipline — <span id="disc-val">5</span>/10</label>
+      <div class="slider-wrap"><input type="range" min="1" max="10" step="1" value="5" id="inp-disc" oninput="document.getElementById('disc-val').textContent=this.value"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Weekly reflection</label>
+      <textarea class="form-textarea" id="inp-reflect" placeholder="What did I learn about myself this week?"></textarea>
+    </div>
+    <button class="save-btn green-btn" onclick="saveMind()">SAVE WEEK</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>Mental scores</div>
+    <div class="mg">
+      <div class="mc green"><div class="mc-label">Avg mood</div><div class="mc-val" id="m-mood">—</div></div>
+      <div class="mc"><div class="mc-label">Avg focus</div><div class="mc-val" id="m-focus" style="color:var(--purple)">—</div></div>
+    </div>
+    <div class="mc" style="margin-top:10px"><div class="mc-label">Avg discipline</div><div class="mc-val" id="m-disc" style="color:var(--amber)">—</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>Mental trend</div>
+    <div class="chart-wrap" style="height:160px">
+      <canvas id="mindChart" role="img" aria-label="Mindset scores over weeks"></canvas>
+    </div>
+    <div style="display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--text3);flex-wrap:wrap">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--green);display:inline-block"></span>Mood</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--purple);display:inline-block"></span>Focus</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--amber);display:inline-block"></span>Discipline</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>Week <span id="mind-tasks-wk">1</span> mindset tasks</div>
+    <div class="checklist" id="mind-checks"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>Reflection journal</div>
+    <div id="reflect-log"><div style="font-size:13px;color:var(--text3);padding:8px 0">No reflections yet.</div></div>
+  </div>
+</div>
+
+<!-- ── AGENCY ── -->
+<div id="page-money" class="page">
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--amber)"></span>Log agency — week <span id="money-wk-num">1</span></div>
+    <div class="form-group">
+      <label class="form-label">Revenue earned ($)</label>
+      <input class="form-input" type="number" id="inp-rev" inputmode="numeric" min="0" placeholder="e.g. 1500">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Outreach messages sent</label>
+      <input class="form-input" type="number" id="inp-leads" inputmode="numeric" min="0" placeholder="e.g. 20">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Sales calls booked</label>
+      <input class="form-input" type="number" id="inp-calls" inputmode="numeric" min="0" placeholder="e.g. 3">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Clients closed</label>
+      <input class="form-input" type="number" id="inp-clients" inputmode="numeric" min="0" placeholder="e.g. 1">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Hours worked</label>
+      <input class="form-input" type="number" id="inp-hours" inputmode="numeric" min="0" placeholder="e.g. 40">
+    </div>
+    <button class="save-btn amber-btn" onclick="saveMoney()">SAVE WEEK</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--amber)"></span>Agency totals</div>
+    <div class="mg" style="margin-bottom:10px">
+      <div class="mc amber"><div class="mc-label">Total revenue</div><div class="mc-val" id="ag-rev">$0</div></div>
+      <div class="mc"><div class="mc-label">Total clients</div><div class="mc-val" id="ag-clients" style="color:var(--green)">0</div></div>
+    </div>
+    <div class="mg">
+      <div class="mc"><div class="mc-label">Total leads</div><div class="mc-val" id="ag-leads" style="color:var(--purple)">0</div></div>
+      <div class="mc"><div class="mc-label">Close rate</div><div class="mc-val" id="ag-cr">—</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--amber)"></span>Weekly revenue</div>
+    <div class="chart-wrap" style="height:160px">
+      <canvas id="revChart" role="img" aria-label="Weekly revenue bar chart"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--amber)"></span>Week <span id="money-tasks-wk">1</span> agency tasks</div>
+    <div class="checklist" id="money-checks"></div>
+  </div>
+</div>
+
+<!-- ── TASKS ── -->
+<div id="page-tasks" class="page">
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Body tasks <span class="badge badge-p" id="pc-badge">0/7</span></div>
+    <div class="checklist" id="all-phys"></div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>Mindset tasks <span class="badge badge-g" id="mc-badge">0/5</span></div>
+    <div class="checklist" id="all-mind"></div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--amber)"></span>Agency tasks <span class="badge badge-a" id="ac-badge">0/6</span></div>
+    <div class="checklist" id="all-money"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--text2)"></span>20-week streak</div>
+    <div class="streak-wrap" id="streak-wrap"></div>
+  </div>
+</div>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav class="bnav">
+  <button class="bnav-btn on" onclick="goPage('home',this)" aria-label="Overview">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span class="bnav-label">Overview</span>
+    <div class="bnav-dot"></div>
+  </button>
+  <button class="bnav-btn" onclick="goPage('body',this)" aria-label="Body">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v5M9 12l-2 5M15 12l2 5M9 12h6"/></svg>
+    <span class="bnav-label">Body</span>
+    <div class="bnav-dot"></div>
+  </button>
+  <button class="bnav-btn" onclick="goPage('mind',this)" aria-label="Mind">
+    <svg viewBox="0 0 24 24"><path d="M12 2C8 2 4 5.5 4 9.5c0 2.5 1.2 4.7 3 6.1V18h10v-2.4c1.8-1.4 3-3.6 3-6.1C20 5.5 16 2 12 2z"/><path d="M9 18v2h6v-2"/></svg>
+    <span class="bnav-label">Mind</span>
+    <div class="bnav-dot"></div>
+  </button>
+  <button class="bnav-btn" onclick="goPage('money',this)" aria-label="Agency">
+    <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+    <span class="bnav-label">Agency</span>
+    <div class="bnav-dot"></div>
+  </button>
+  <button class="bnav-btn" onclick="goPage('tasks',this)" aria-label="Tasks">
+    <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+    <span class="bnav-label">Tasks</span>
+    <div class="bnav-dot"></div>
+  </button>
+</nav>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const TOTAL_WEEKS = 20;
+let curWeek = 1;
+
+const QUOTES = [
+  '"The secret of getting ahead is getting started." — Mark Twain',
+  '"Discipline is the bridge between goals and accomplishment." — Jim Rohn',
+  '"You don\'t get what you wish for. You get what you work for."',
+  '"The only bad workout is the one that didn\'t happen."',
+  '"Fear kills more dreams than failure ever will."',
+  '"You are the CEO of your own life. Start acting like it."',
+  '"Revenue is vanity. Profit is sanity. Cash is king."',
+  '"Every master was once a disaster."',
+  '"Stop waiting for Friday. Build a life you enjoy Monday."',
+  '"The body achieves what the mind believes."',
+  '"You can have results or excuses, not both."',
+  '"Work in silence. Let success make the noise."',
+  '"Consistency is what transforms average into excellence."',
+  '"Don\'t limit your challenges. Challenge your limits."',
+  '"Your network is your net worth." — Porter Gale',
+  '"Wake up with determination. Go to bed with satisfaction."',
+  '"Eat well. Train hard. Sleep deeply. Think clearly."',
+  '"You\'re one decision away from a completely different life."',
+  '"Champions aren\'t born in gyms — they\'re built there."',
+  '"Week 20. You made it. Now do it again."'
+];
+
+const PHASES = [
+  { name: 'Foundation', sub: 'Build habits. Start the engine.', weeks: [1,2,3,4] },
+  { name: 'Acceleration', sub: 'Push harder. Stay consistent.', weeks: [5,6,7,8] },
+  { name: 'Peak Effort', sub: 'This is where it\'s forged.', weeks: [9,10,11,12] },
+  { name: 'Hold & Refuel', sub: 'Strategic rest. Refeed week.', weeks: [13,14,15,16] },
+  { name: 'Final Shred', sub: 'Fasted cardio. Finish strong.', weeks: [17,18,19,20] }
+];
+
+const PHYS_TASKS = [
+  'Hit all 3 gym sessions (Push / Pull / Legs)',
+  'Stay within calorie target every day',
+  'Hit 200g+ protein daily',
+  'Complete 2 cardio sessions (LISS or HIIT)',
+  'Walk 10 000 steps every single day',
+  'Drink 4 litres of water daily',
+  'Track all meals in a calorie app'
+];
+const MIND_TASKS = [
+  'Read 20 pages of a self-development book',
+  'Journal 3× this week (reflection or goals)',
+  '10 min meditation or deep breathing',
+  'Screen time under 2h / day — no doom-scroll',
+  'Say your goals out loud every morning'
+];
+const MONEY_TASKS = [
+  'Send 20 outreach messages (DM or email)',
+  'Post 3× on social media with value content',
+  'Book at least 2 sales calls',
+  'Learn 1 new agency skill or watch a training',
+  'Follow up with every lead from last week',
+  'Write a case study or proof-of-concept'
+];
+
+// ── localStorage helpers ──
+const KEY = 'empire_v1';
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+}
+function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+let state = loadState();
+if (!state.physique) state.physique = {};
+if (!state.mind) state.mind = {};
+if (!state.money) state.money = {};
+if (!state.checks) state.checks = {};
+if (!state.curWeek) state.curWeek = 1;
+curWeek = state.curWeek;
+
+// ── toast ──
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ── page navigation ──
+function goPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('on'));
+  document.getElementById('page-' + id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ── week navigation ──
+function changeWeek(dir) {
+  const next = curWeek + dir;
+  if (next < 1 || next > TOTAL_WEEKS) return;
+  curWeek = next;
+  state.curWeek = curWeek;
+  saveState();
+  renderAll();
+}
+
+// ── score calculators ──
+function getPhysScore(w) {
+  const d = state.physique[w];
+  if (!d) return 0;
+  const wo = Math.min((d.workouts || 0) / 4, 1) * 40;
+  const cal = d.cals ? (Math.abs(d.cals - 2250) < 300 ? 30 : 10) : 0;
+  const sl = d.sleep ? (d.sleep >= 7 ? 30 : Math.round(d.sleep / 7 * 30)) : 0;
+  return Math.round(wo + cal + sl);
+}
+function getMindScore(w) {
+  const d = state.mind[w];
+  if (!d) return 0;
+  return Math.round(((d.mood || 0) + (d.focus || 0) + (d.disc || 0)) / 3 * 10);
+}
+function getMoneyScore(w) {
+  const d = state.money[w];
+  if (!d) return 0;
+  const r = Math.min((d.rev || 0) / 5000, 1) * 50;
+  const l = Math.min((d.leads || 0) / 20, 1) * 30;
+  const cl = Math.min((d.clients || 0) / 2, 1) * 20;
+  return Math.round(r + l + cl);
+}
+function getChecks(w, key, tasks) {
+  return ((state.checks[w] || {})[key] || []).length;
+}
+
+// ── charts ──
+let charts = {};
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function buildOverviewChart() {
+  destroyChart('ov');
+  const labels = [], wts = [], revs = [];
+  let lastW = 130;
+  for (let i = 1; i <= TOTAL_WEEKS; i++) {
+    const pd = state.physique[i];
+    if (pd && pd.weight) lastW = pd.weight;
+    const md = state.money[i];
+    labels.push('W' + i);
+    wts.push(+lastW.toFixed(1));
+    revs.push(+(((md && md.rev) || 0) / 100).toFixed(1));
+  }
+  const ctx = document.getElementById('overviewChart');
+  if (!ctx) return;
+  charts['ov'] = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [
+      { label: 'Weight', data: wts, borderColor: '#c4b5fd', backgroundColor: 'rgba(196,181,253,0.06)', tension: 0.35, fill: true, pointRadius: 2, borderWidth: 1.5 },
+      { label: 'Revenue', data: revs, borderColor: '#fcd34d', backgroundColor: 'rgba(252,211,77,0.06)', tension: 0.35, fill: true, pointRadius: 2, borderWidth: 1.5, borderDash: [4,3] }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 9 }, color: '#555550', maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } },
+        y: { ticks: { font: { size: 9 }, color: '#555550' }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } }
+      }
+    }
+  });
+}
+
+function buildWeightChart() {
+  destroyChart('wt');
+  const labels = [], data = [];
+  let last = 130;
+  for (let i = 1; i <= TOTAL_WEEKS; i++) {
+    const pd = state.physique[i];
+    if (pd && pd.weight) last = pd.weight;
+    labels.push('W' + i);
+    data.push(+last.toFixed(1));
+  }
+  const ctx = document.getElementById('weightChart');
+  if (!ctx) return;
+  charts['wt'] = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{ data, borderColor: '#c4b5fd', backgroundColor: 'rgba(196,181,253,0.08)', tension: 0.35, fill: true, pointRadius: 2, borderWidth: 1.5 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 9 }, color: '#555550', maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } },
+        y: { min: 95, max: 135, ticks: { callback: v => v + 'kg', font: { size: 9 }, color: '#555550' }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } }
+      }
+    }
+  });
+}
+
+function buildMindChart() {
+  destroyChart('md');
+  const labels = [], mood = [], focus = [], disc = [];
+  for (let i = 1; i <= TOTAL_WEEKS; i++) {
+    const d = state.mind[i];
+    labels.push('W' + i);
+    mood.push(d ? (d.mood || 0) : 0);
+    focus.push(d ? (d.focus || 0) : 0);
+    disc.push(d ? (d.disc || 0) : 0);
+  }
+  const ctx = document.getElementById('mindChart');
+  if (!ctx) return;
+  charts['md'] = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [
+      { data: mood, borderColor: '#6ee7b7', tension: 0.35, fill: false, pointRadius: 2, borderWidth: 1.5 },
+      { data: focus, borderColor: '#c4b5fd', tension: 0.35, fill: false, pointRadius: 2, borderWidth: 1.5, borderDash: [4,3] },
+      { data: disc, borderColor: '#fcd34d', tension: 0.35, fill: false, pointRadius: 2, borderWidth: 1.5, borderDash: [2,2] }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 9 }, color: '#555550', maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } },
+        y: { min: 0, max: 10, ticks: { stepSize: 2, font: { size: 9 }, color: '#555550' }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } }
+      }
+    }
+  });
+}
+
+function buildRevChart() {
+  destroyChart('rv');
+  const labels = [], data = [];
+  for (let i = 1; i <= TOTAL_WEEKS; i++) {
+    labels.push('W' + i);
+    data.push((state.money[i] || {}).rev || 0);
+  }
+  const ctx = document.getElementById('revChart');
+  if (!ctx) return;
+  charts['rv'] = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: 'rgba(252,211,77,0.5)', borderColor: '#fcd34d', borderWidth: 1, borderRadius: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 9 }, color: '#555550', maxRotation: 0, autoSkip: false }, grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' } },
+        y: { ticks: { callback: v => '$' + v, font: { size: 9 }, color: '#555550' }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } }
+      }
+    }
+  });
+}
+
+// ── render checklist ──
+function renderChecklist(containerId, tasks, weekKey, taskKey) {
+  const done = ((state.checks[weekKey] || {})[taskKey] || []);
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = tasks.map((task, i) => {
+    const isDone = done.includes(i);
+    return `<div class="ci ${isDone ? 'done' : ''}" onclick="toggleCheck(${i},'${weekKey}','${taskKey}','${containerId}')">
+      <div class="ci-box">
+        <svg class="ci-check-icon" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,6 5,9 10,3"/></svg>
+      </div>
+      <div class="ci-text">${task}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCheck(idx, weekKey, taskKey, containerId) {
+  if (!state.checks[weekKey]) state.checks[weekKey] = {};
+  if (!state.checks[weekKey][taskKey]) state.checks[weekKey][taskKey] = [];
+  const arr = state.checks[weekKey][taskKey];
+  const pos = arr.indexOf(idx);
+  if (pos === -1) arr.push(idx); else arr.splice(pos, 1);
+  saveState();
+  const tasks = taskKey === 'p' ? PHYS_TASKS : taskKey === 'm' ? MIND_TASKS : MONEY_TASKS;
+  renderChecklist(containerId, tasks, weekKey, taskKey);
+  updateBadges();
+  updateSnapshots();
+}
+
+function updateBadges() {
+  const w = curWeek;
+  const pc = getChecks(w, 'p', PHYS_TASKS);
+  const mc = getChecks(w, 'm', MIND_TASKS);
+  const ac = getChecks(w, 'a', MONEY_TASKS);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('pc-badge', pc + '/' + PHYS_TASKS.length);
+  set('mc-badge', mc + '/' + MIND_TASKS.length);
+  set('ac-badge', ac + '/' + MONEY_TASKS.length);
+}
+
+function updateSnapshots() {
+  const w = curWeek;
+  const pc = getChecks(w, 'p', PHYS_TASKS);
+  const mc = getChecks(w, 'm', MIND_TASKS);
+  const ac = getChecks(w, 'a', MONEY_TASKS);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('snap-phys', pc + '/' + PHYS_TASKS.length);
+  set('snap-mind', mc + '/' + MIND_TASKS.length);
+  set('snap-money', ac + '/' + MONEY_TASKS.length);
+  const total = pc + mc + ac;
+  set('ov-tasks', total + '/18');
+}
+
+// ── save handlers ──
+function savePhysique() {
+  const w = curWeek;
+  const wt = parseFloat(document.getElementById('inp-weight').value);
+  state.physique[w] = {
+    weight: isNaN(wt) ? null : wt,
+    waist: parseFloat(document.getElementById('inp-waist').value) || null,
+    workouts: parseInt(document.getElementById('inp-workouts').value) || 0,
+    cals: parseInt(document.getElementById('inp-cals').value) || null,
+    sleep: parseFloat(document.getElementById('inp-sleep').value) || 7
+  };
+  saveState();
+  renderPhysique();
+  renderOverview();
+  toast('Body data saved ✓');
+}
+
+function saveMind() {
+  const w = curWeek;
+  state.mind[w] = {
+    mood: parseInt(document.getElementById('inp-mood').value) || 5,
+    focus: parseInt(document.getElementById('inp-focus').value) || 5,
+    disc: parseInt(document.getElementById('inp-disc').value) || 5,
+    reflect: document.getElementById('inp-reflect').value.trim()
+  };
+  saveState();
+  renderMind();
+  renderOverview();
+  toast('Mindset data saved ✓');
+}
+
+function saveMoney() {
+  const w = curWeek;
+  state.money[w] = {
+    rev: parseFloat(document.getElementById('inp-rev').value) || 0,
+    leads: parseInt(document.getElementById('inp-leads').value) || 0,
+    calls: parseInt(document.getElementById('inp-calls').value) || 0,
+    clients: parseInt(document.getElementById('inp-clients').value) || 0,
+    hours: parseInt(document.getElementById('inp-hours').value) || 0
+  };
+  saveState();
+  renderMoney();
+  renderOverview();
+  toast('Agency data saved ✓');
+}
+
+// ── load form values from saved state ──
+function loadPhysiqueForms() {
+  const d = state.physique[curWeek] || {};
+  const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
+  set('inp-weight', d.weight || '');
+  set('inp-waist', d.waist || '');
+  const wo = d.workouts != null ? d.workouts : 0;
+  document.getElementById('inp-workouts').value = wo;
+  document.getElementById('wo-val').textContent = wo;
+  set('inp-cals', d.cals || '');
+  const sl = d.sleep || 7;
+  document.getElementById('inp-sleep').value = sl;
+  document.getElementById('sl-val').textContent = sl;
+}
+function loadMindForms() {
+  const d = state.mind[curWeek] || {};
+  const setSlider = (id, displayId, val) => {
+    const el = document.getElementById(id);
+    const dl = document.getElementById(displayId);
+    if (el) el.value = val || 5;
+    if (dl) dl.textContent = val || 5;
+  };
+  setSlider('inp-mood', 'mood-val', d.mood);
+  setSlider('inp-focus', 'focus-val', d.focus);
+  setSlider('inp-disc', 'disc-val', d.disc);
+  const ta = document.getElementById('inp-reflect');
+  if (ta) ta.value = d.reflect || '';
+}
+function loadMoneyForms() {
+  const d = state.money[curWeek] || {};
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  set('inp-rev', d.rev || '');
+  set('inp-leads', d.leads || '');
+  set('inp-calls', d.calls || '');
+  set('inp-clients', d.clients || '');
+  set('inp-hours', d.hours || '');
+}
+
+// ── render sections ──
+function renderOverview() {
+  document.getElementById('wk-label').textContent = 'WK ' + String(curWeek).padStart(2,'0') + ' / 20';
+  // phase
+  let phase = PHASES[0];
+  for (const p of PHASES) { if (p.weeks.includes(curWeek)) { phase = p; break; } }
+  document.getElementById('ov-week-label').textContent = 'Week ' + curWeek + ' of 20';
+  document.getElementById('ov-phase').textContent = phase.name;
+  document.getElementById('ov-sub').textContent = phase.sub;
+  // phase bar
+  const pb = document.getElementById('phase-bar');
+  pb.innerHTML = PHASES.map(p => {
+    const isOn = p.weeks.includes(curWeek);
+    const isDone = p.weeks[p.weeks.length - 1] < curWeek;
+    return `<div class="phase-seg ${isDone ? 'done' : isOn ? 'on' : ''}"></div>`;
+  }).join('');
+  // quote
+  document.getElementById('ov-quote').textContent = QUOTES[(curWeek - 1) % QUOTES.length];
+  // weight
+  const pd = state.physique[curWeek];
+  const wt = pd && pd.weight ? pd.weight.toFixed(1) + ' kg' : '130 kg';
+  const diff = pd && pd.weight ? +(pd.weight - 130).toFixed(1) : null;
+  document.getElementById('ov-weight').textContent = wt;
+  document.getElementById('ov-wdiff').textContent = diff !== null ? (diff <= 0 ? diff + ' kg' : '+' + diff + ' kg') : 'start';
+  // revenue this week
+  const md = state.money[curWeek];
+  document.getElementById('ov-rev').textContent = '$' + ((md && md.rev) ? md.rev.toLocaleString() : '0');
+  let totalRev = 0;
+  Object.values(state.money).forEach(d => totalRev += (d.rev || 0));
+  document.getElementById('ov-revtotal').textContent = '$' + totalRev.toLocaleString() + ' total';
+  // mindset
+  const ms = getMindScore(curWeek);
+  document.getElementById('ov-mind').textContent = ms ? (ms / 10).toFixed(1) : '—';
+  // pillar scores
+  const pp = getPhysScore(curWeek), mm = getMindScore(curWeek), ag = getMoneyScore(curWeek);
+  document.getElementById('pp-pct').textContent = pp + '%';
+  document.getElementById('mm-pct').textContent = mm + '%';
+  document.getElementById('ag-pct').textContent = ag + '%';
+  document.getElementById('pp-bar').style.width = pp + '%';
+  document.getElementById('mm-bar').style.width = mm + '%';
+  document.getElementById('ag-bar').style.width = ag + '%';
+  // rings
+  renderRings(pp, mm, ag);
+  buildOverviewChart();
+  updateSnapshots();
+}
+
+function renderRings(pp, mm, ag) {
+  const R = 26, C = 2 * Math.PI * R;
+  const ring = (val, color, label) => {
+    const fill = C * val / 100;
+    const gap = C - fill;
+    return `<div class="ring-item">
+      <svg width="68" height="68" viewBox="0 0 68 68">
+        <circle cx="34" cy="34" r="${R}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5"/>
+        <circle cx="34" cy="34" r="${R}" fill="none" stroke="${color}" stroke-width="5"
+          stroke-dasharray="${fill.toFixed(1)} ${gap.toFixed(1)}"
+          transform="rotate(-90 34 34)" stroke-linecap="round"/>
+        <text x="34" y="38" text-anchor="middle" font-size="13" font-weight="500" fill="${color}" font-family="'Bebas Neue',sans-serif" letter-spacing="0.5">${val}%</text>
+      </svg>
+      <span class="rl">${label}</span>
+    </div>`;
+  };
+  document.getElementById('pillar-rings').innerHTML =
+    ring(pp, '#c4b5fd', 'Body') + ring(mm, '#6ee7b7', 'Mind') + ring(ag, '#fcd34d', 'Money');
+}
+
+function renderPhysique() {
+  const w = curWeek;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('phys-wk-num', w);
+  set('phys-tasks-wk', w);
+  const pd = state.physique[w];
+  set('p-weight', pd && pd.weight ? pd.weight.toFixed(1) + ' kg' : '—');
+  if (pd && pd.weight) {
+    const lost = (130 - pd.weight).toFixed(1);
+    set('p-lost', lost > 0 ? '-' + lost + ' kg' : '+' + Math.abs(lost) + ' kg');
+  } else set('p-lost', '—');
+  set('p-wo', pd && pd.workouts != null ? pd.workouts + ' / wk' : '—');
+  loadPhysiqueForms();
+  buildWeightChart();
+  renderChecklist('phys-checks', PHYS_TASKS, w, 'p');
+}
+
+function renderMind() {
+  const w = curWeek;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('mind-wk-num', w);
+  set('mind-tasks-wk', w);
+  // averages across all logged weeks
+  let moodSum = 0, focusSum = 0, discSum = 0, count = 0;
+  for (let i = 1; i <= TOTAL_WEEKS; i++) {
+    const d = state.mind[i];
+    if (d && d.mood) { moodSum += d.mood; focusSum += d.focus; discSum += d.disc; count++; }
+  }
+  set('m-mood', count ? (moodSum / count).toFixed(1) + '/10' : '—');
+  set('m-focus', count ? (focusSum / count).toFixed(1) + '/10' : '—');
+  set('m-disc', count ? (discSum / count).toFixed(1) + '/10' : '—');
+  loadMindForms();
+  buildMindChart();
+  renderChecklist('mind-checks', MIND_TASKS, w, 'm');
+  renderReflectLog();
+}
+
+function renderReflectLog() {
+  const entries = [];
+  for (let i = TOTAL_WEEKS; i >= 1; i--) {
+    const d = state.mind[i];
+    if (d && d.reflect) entries.push({ week: i, text: d.reflect });
+  }
+  const el = document.getElementById('reflect-log');
+  if (!el) return;
+  el.innerHTML = entries.length
+    ? entries.map(e => `<div class="log-entry"><div class="log-week">WEEK ${String(e.week).padStart(2,'0')}</div><div class="log-text">${e.text}</div></div>`).join('')
+    : '<div style="font-size:13px;color:var(--text3);padding:8px 0">No reflections logged yet.</div>';
+}
+
+function renderMoney() {
+  const w = curWeek;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('money-wk-num', w);
+  set('money-tasks-wk', w);
+  let totalRev = 0, totalClients = 0, totalLeads = 0, totalCalls = 0;
+  for (let i = 1; i <= TOTAL_WEEKS; i++) {
+    const d = state.money[i];
+    if (d) { totalRev += (d.rev || 0); totalClients += (d.clients || 0); totalLeads += (d.leads || 0); totalCalls += (d.calls || 0); }
+  }
+  set('ag-rev', '$' + totalRev.toLocaleString());
+  set('ag-clients', totalClients);
+  set('ag-leads', totalLeads);
+  set('ag-cr', totalCalls > 0 ? Math.round(totalClients / totalCalls * 100) + '%' : '—');
+  loadMoneyForms();
+  buildRevChart();
+  renderChecklist('money-checks', MONEY_TASKS, w, 'a');
+}
+
+function renderTasks() {
+  const w = curWeek;
+  renderChecklist('all-phys', PHYS_TASKS, w, 'p');
+  renderChecklist('all-mind', MIND_TASKS, w, 'm');
+  renderChecklist('all-money', MONEY_TASKS, w, 'a');
+  updateBadges();
+  renderStreak();
+}
+
+function renderStreak() {
+  const el = document.getElementById('streak-wrap');
+  if (!el) return;
+  el.innerHTML = Array.from({ length: TOTAL_WEEKS }, (_, i) => {
+    const w = i + 1;
+    const pc = getChecks(w, 'p', PHYS_TASKS);
+    const mc = getChecks(w, 'm', MIND_TASKS);
+    const ac = getChecks(w, 'a', MONEY_TASKS);
+    const total = pc + mc + ac;
+    const isDone = total >= 10;
+    return `<div class="streak-day ${isDone ? 'done' : ''}">
+      <span class="sd-num">${w}</span>
+      <div class="sd-dot"></div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll() {
+  renderOverview();
+  renderPhysique();
+  renderMind();
+  renderMoney();
+  renderTasks();
+}
+
+// ── init ──
+renderAll();
+</script>
+</body>
+</html>
