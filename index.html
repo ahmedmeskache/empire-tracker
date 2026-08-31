@@ -321,7 +321,7 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
       </div>
       <div class="mc amber">
         <div class="mc-label">Revenue</div>
-        <div class="mc-val" id="ov-rev">$0</div>
+        <div class="mc-val" id="ov-rev">DA 0</div>
         <div class="mc-sub" id="ov-revtotal">lifetime total</div>
       </div>
     </div>
@@ -497,7 +497,7 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
   <div class="section">
     <div class="section-title"><span class="dot" style="background:var(--amber)"></span>Log agency — week <span id="money-wk-num">1</span></div>
     <div class="form-group">
-      <label class="form-label">Revenue earned ($)</label>
+      <label class="form-label">Revenue earned (DA)</label>
       <input class="form-input" type="number" id="inp-rev" inputmode="numeric" min="0" placeholder="e.g. 1500">
     </div>
     <div class="form-group">
@@ -522,7 +522,7 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
   <div class="section">
     <div class="section-title"><span class="dot" style="background:var(--amber)"></span>Agency totals</div>
     <div class="mg" style="margin-bottom:10px">
-      <div class="mc amber"><div class="mc-label">Total revenue</div><div class="mc-val" id="ag-rev">$0</div></div>
+      <div class="mc amber"><div class="mc-label">Total revenue</div><div class="mc-val" id="ag-rev">DA 0</div></div>
       <div class="mc"><div class="mc-label">Total clients</div><div class="mc-val" id="ag-clients" style="color:var(--green)">0</div></div>
     </div>
     <div class="mg">
@@ -826,7 +826,7 @@ function buildRevChart() {
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
       scales: {
         x: { ticks: { font: { size: 9 }, color: '#555550', maxRotation: 0, autoSkip: false }, grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' } },
-        y: { ticks: { callback: v => '$' + v, font: { size: 9 }, color: '#555550' }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } }
+        y: { ticks: { callback: v => 'DA ' + v, font: { size: 9 }, color: '#555550' }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } }
       }
     }
   });
@@ -995,10 +995,10 @@ function renderOverview() {
   document.getElementById('ov-wdiff').textContent = diff !== null ? (diff <= 0 ? diff + ' kg' : '+' + diff + ' kg') : 'start';
   // revenue this week
   const md = state.money[curWeek];
-  document.getElementById('ov-rev').textContent = '$' + ((md && md.rev) ? md.rev.toLocaleString() : '0');
+  document.getElementById('ov-rev').textContent = 'DA ' + ((md && md.rev) ? md.rev.toLocaleString() : '0');
   let totalRev = 0;
   Object.values(state.money).forEach(d => totalRev += (d.rev || 0));
-  document.getElementById('ov-revtotal').textContent = '$' + totalRev.toLocaleString() + ' total';
+  document.getElementById('ov-revtotal').textContent = 'DA ' + totalRev.toLocaleString() + ' total';
   // mindset
   const ms = getMindScore(curWeek);
   document.getElementById('ov-mind').textContent = ms ? (ms / 10).toFixed(1) : '—';
@@ -1096,7 +1096,7 @@ function renderMoney() {
     const d = state.money[i];
     if (d) { totalRev += (d.rev || 0); totalClients += (d.clients || 0); totalLeads += (d.leads || 0); totalCalls += (d.calls || 0); }
   }
-  set('ag-rev', '$' + totalRev.toLocaleString());
+  set('ag-rev', 'DA ' + totalRev.toLocaleString());
   set('ag-clients', totalClients);
   set('ag-leads', totalLeads);
   set('ag-cr', totalCalls > 0 ? Math.round(totalClients / totalCalls * 100) + '%' : '—');
