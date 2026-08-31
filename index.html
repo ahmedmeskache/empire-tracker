@@ -652,6 +652,22 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
 
 <!-- ── ROADMAP ── -->
 <div id="page-roadmap" class="page">
+  <div class="hero">
+    <div class="hero-week" id="rm-week-label">Week 1 of 20</div>
+    <div class="hero-phase" id="rm-phase">Foundation</div>
+    <div class="hero-sub" id="rm-primary">Set your primary objective for the week.</div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Week Score /100</div>
+    <div id="week-score-card" class="card" style="text-align:center">
+      <div class="rings-row" id="week-score-ring" style="justify-content:center"></div>
+      <div id="week-score-detail" style="font-size:12px;color:var(--text2)">Complete this week's tasks and log each pillar to build your score.</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>This week's objectives</div>
+    <div id="week-objectives"></div>
+  </div>
   <div class="section">
     <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Body tasks <span class="badge badge-p" id="pc-badge">0/7</span></div>
     <div class="checklist" id="all-phys"></div>
@@ -861,30 +877,103 @@ const PHASES = [
   { name: 'Final Shred', sub: 'Fasted cardio. Finish strong.', weeks: [17,18,19,20] }
 ];
 
-const PHYS_TASKS = [
-  'Hit all 3 gym sessions (Push / Pull / Legs)',
-  'Stay within calorie target every day',
-  'Hit 200g+ protein daily',
-  'Complete 2 cardio sessions (LISS or HIIT)',
-  'Walk 10 000 steps every single day',
-  'Drink 4 litres of water daily',
-  'Track all meals in a calorie app'
+// ── 20-WEEK EMPIRE ROADMAP (progressively more challenging) ──
+// Each week: primary objective + per-pillar objectives + escalating tasks.
+const ROADMAP = [
+  { phase:'Foundation', primary:'Build the operating system — set up logging & daily habits', agency:'Define Vision DZ offer & outreach script', mind:'Wake on time & start daily reflection', body:'Start the training split & log weight',
+    tasks:{ body:['Complete 3 gym sessions (Push / Pull / Legs)','Log every meal in a tracking app','Hit 150g protein daily','30-min walk every day','Drink 3L of water daily','Sleep by 23:00 (4 nights)'],
+            mind:['Journal 3× (reflection or goals)','Wake by 07:30 (5 mornings)','5-min meditation every day','Screen time under 3h / day','State your goals aloud every morning'],
+            vision:['Write a 1-sentence offer for Vision DZ','Draft a 10-message outreach script','Message 10 leads','Set up your portfolio / profile skeleton','Learn 1 agency skill (2h)' ] } },
+  { phase:'Foundation', primary:'Consistency — repeat the habits and raise the baseline', agency:'First outreach & follow-up system', mind:'Deeper reflection & focus blocks', body:'Increase training frequency & protein',
+    tasks:{ body:['Complete 3 gym sessions','Log every meal','Hit 160g protein daily','20-min walk daily','Drink 3.5L of water','2 mobility sessions this week'],
+            mind:['Journal 4×','Wake by 07:15 (5 mornings)','8-min meditation daily','Screen time under 2.5h / day','Weekly reflection on Saturday'],
+            vision:['Message 15 leads','Post 1× of value content','Book 1 discovery call','Finish your portfolio skeleton','Learn an agency skill for 2h'] } },
+  { phase:'Foundation', primary:'First momentum — revenue and first client conversations', agency:'Book calls and send a first proposal', mind:'Daily focus & reading', body:'Build cardio base & hit step goal',
+    tasks:{ body:['Complete 3 gym sessions','Log every meal','Hit 170g protein daily','25-min walk daily','3.5L water daily','10 000 steps (4 days)'],
+            mind:['Journal 4×','Wake by 07:00 (6 mornings)','10-min meditation daily','Read 20 pages of a book','Write 3 gratitude entries'],
+            vision:['Message 20 leads','Post 2× of value content','Book 2 discovery calls','Send 1 proposal','Learn an agency skill for 2h'] } },
+  { phase:'Foundation', primary:'Close the first deal & complete the Foundation phase', agency:'Land the first paying client', mind:'Consistent discipline & weekly review', body:'Up to 4 sessions & step streaks',
+    tasks:{ body:['Complete 4 gym sessions','Log every meal','Hit 180g protein daily','30-min activity daily','10 000 steps (5 days)','2 mobility sessions'],
+            mind:['Journal 5×','Wake by 07:00 (6 mornings)','12-min meditation daily','Read 25 pages','Sunday weekly review'],
+            vision:['Message 25 leads','Post 2× of value content','Book 3 discovery calls','Send 2 proposals','Start your client pipeline (CRM)'] } },
+  { phase:'Acceleration', primary:'Scale outreach and double down on what works', agency:'40+ messages and first revenue', mind:'Earlier wake, deeper focus', body:'Add HIIT & push intensity',
+    tasks:{ body:['Complete 4 gym sessions','Hit 180g protein daily','Add 1 HIIT cardio session','10 000 steps (6 days)','3L water daily','Apply progressive overload'],
+            mind:['Journal 5×','Wake by 06:45 (6 mornings)','12-min meditation daily','Read 25 pages','No phone first 30 min of morning'],
+            vision:['Message 40 leads','Post 3× of value content','Book 5 discovery calls','Send 3 proposals','Deliver on 1 client project'] } },
+  { phase:'Acceleration', primary:'Deliver value and build referrals', agency:'Deliver milestone, ask for referrals', mind:'Deep-work blocks', body:'Two cardio sessions & step goal',
+    tasks:{ body:['Complete 4 gym sessions','Hit 185g protein daily','2 cardio sessions','10 000 steps every day','3L water daily','2 mobility sessions'],
+            mind:['Journal 5×','Wake by 06:45 (6 mornings)','15-min meditation daily','Read 30 pages','2h deep-work (5 days)'],
+            vision:['Message 40 leads','Post 3× of value content','Book 6 discovery calls','Send 3 proposals','Complete 1 project milestone'] } },
+  { phase:'Acceleration', primary:'Profitability and systems', agency:'Raise prices & build premium offer', mind:'Longer deep-work, track sleep', body:'Five sessions & sleep discipline',
+    tasks:{ body:['Complete 5 gym sessions','Hit 185g protein daily','2 cardio sessions','10 000 steps daily','7h sleep (6 nights)','2 mobility sessions'],
+            mind:['Journal 6×','Wake by 06:30 (6 mornings)','15-min meditation daily','Read 30 pages','3h deep-work (5 days)'],
+            vision:['Message 50 leads','Post 3× of value content','Book 7 discovery calls','Send 4 proposals','Build a premium offer / raise price'] } },
+  { phase:'Acceleration', primary:'Peak acceleration — double output, review the quarter', agency:'Launch a packaged service', mind:'Batch planning & consistent focus', body:'Overload week with strong sleep',
+    tasks:{ body:['Complete 5 gym sessions','Hit 190g protein daily','2 cardio sessions','10 000 steps daily','7.5h sleep (6 nights)','3 mobility sessions'],
+            mind:['Journal 6×','Wake by 06:30 (6 mornings)','15-min meditation daily','Read 35 pages','Batch-plan your week (Sunday)'],
+            vision:['Message 60 leads','Post 4× of value content','Book 8 discovery calls','Send 5 proposals','Launch a packaged service'] } },
+  { phase:'Peak Effort', primary:'Maximum output week', agency:'Heavy outreach & first big revenue', mind:'Deep discipline, 4h deep-work', body:'Hit personal records',
+    tasks:{ body:['Complete 5 gym sessions (aim for a PR)','Hit 195g protein daily','2 HIIT sessions','11 000 steps daily','8h sleep (6 nights)','3 mobility sessions'],
+            mind:['Journal 6×','Wake by 06:15 (6 mornings)','18-min meditation daily','Read 35 pages','4h deep-work (5 days)'],
+            vision:['Message 70 leads','Post 4× of value content','Book 10 discovery calls','Send 6 proposals','Deliver 1 client project'] } },
+  { phase:'Peak Effort', primary:'Squeeze every win — leads, calls, closes', agency:'Close a new client this week', mind:'Peak focus with clean sleep', body:'Protein high & cardio volume',
+    tasks:{ body:['Complete 5 gym sessions (PR push)','Hit 200g protein daily','3 cardio sessions','11 000 steps daily','8h sleep (6 nights)','3 mobility sessions'],
+            mind:['Journal 7×','Wake by 06:15 (7 mornings)','18-min meditation daily','Read 40 pages','Zero doom-scroll all week'],
+            vision:['Message 80 leads','Post 5× of value content','Book 12 discovery calls','Send 7 proposals','Close 1 new client'] } },
+  { phase:'Peak Effort', primary:'Maximum intensity — leave it all in the week', agency:'Full pipeline working at high volume', mind:'Discomfort practice & peak focus', body:'Six sessions, heavy cardio',
+    tasks:{ body:['Complete 6 gym sessions','Hit 200g protein daily','3 cardio sessions','12 000 steps daily','8h sleep (6 nights)','4 mobility sessions'],
+            mind:['Journal 7×','Wake by 06:00 (7 mornings)','20-min meditation daily','Read 40 pages','Cold shower / discomfort practice (3×)'],
+            vision:['Message 90 leads','Post 5× of value content','Book 12 discovery calls','Send 8 proposals','Upsell an existing client'] } },
+  { phase:'Peak Effort', primary:'Peak week — close major deals & hit record output', agency:'100 leads, upscale, prepare to hire', mind:'Plan the next grand challenge', body:'Peak training volume',
+    tasks:{ body:['Complete 6 gym sessions (peak)','Hit 205g protein daily','3 cardio sessions','12 000 steps daily','8h sleep (6 nights)','4 mobility sessions'],
+            mind:['Journal 7×','Wake by 06:00 (7 mornings)','20-min meditation daily','Read 45 pages','Plan the next 20-week challenge'],
+            vision:['Message 100 leads','Post 6× of value content','Book 15 discovery calls','Send 10 proposals','Shortlist 1 VA to hire'] } },
+  { phase:'Hold & Refuel', primary:'Strategic rest and recovery', agency:'Light week — systemize, rest, plan next phase', mind:'Restore energy, easy does it', body:'De-load & focus on recovery',
+    tasks:{ body:['Complete 3 gym sessions (lighter)','Maintenance calories','2 lighter cardio sessions','8 000 steps daily','9h sleep (6 nights)','Rehab / mobility focus'],
+            mind:['Journal 5×','Wake by 07:00 (5 mornings)','10-min meditation daily','Read something light','No-pressure week — be easy on yourself'],
+            vision:['Message 20 leads (lighter)','Respond to incoming leads','Systemize your process','Review your tools','Plan the next phase'] } },
+  { phase:'Hold & Refuel', primary:'Recover and optimize your systems', agency:'Polish pipeline & create content', mind:'Gratitude & outdoors', body:'Active recovery, restore sleep',
+    tasks:{ body:['Complete 3 gym sessions','8 000 steps daily','Maintenance calories','2 mobility sessions','9h sleep (6 nights)','Active recovery walk'],
+            mind:['Journal 5×','10-min meditation daily','Write 5 gratitude entries','Spend 1 afternoon outdoors','Read something light'],
+            vision:['Optimize your sales pipeline','Create 2 content pieces','Rest & recharge','Plan the final push','Clean up client notes'] } },
+  { phase:'Hold & Refuel', primary:'Ramp back up — re-engage the engine', agency:'Warm up outreach for the final phase', mind:'Rebalance schedule, set intentions', body:'Restart progressive training',
+    tasks:{ body:['Complete 4 gym sessions','9 000 steps daily','Ramp protein back up','1 cardio session','8.5h sleep (6 nights)','2 mobility sessions'],
+            mind:['Journal 6×','12-min meditation daily','Rebalance your weekly schedule','Set new intentions for the final phase','Weekly review'],
+            vision:['Message 30 leads','Post 2× of value content','Book 3 discovery calls','Prepare your offers for the final push','Review last phase results'] } },
+  { phase:'Hold & Refuel', primary:'Reset and recommit for the final sprint', agency:'Rebuild pipeline momentum', mind:'Restore deep focus', body:'Ready the body for peak training',
+    tasks:{ body:['Complete 4 gym sessions','9 000 steps daily','Increase protein & overload','2 mobility sessions','8.5h sleep (6 nights)','Ramp cardio'],
+            mind:['Journal 6×','12-min meditation daily','Weekly review','Recommit to your goals','Plan the final phase'],
+            vision:['Message 40 leads','Post 3× of value content','Book 5 discovery calls','Send 3 proposals','Warm up your pipeline'] } },
+  { phase:'Final Shred', primary:'Final push — sharp, focused, aggressive', agency:'Revenue sprint & high activity', mind:'Lean & focused, low waste', body:'Strict nutrition & cardio',
+    tasks:{ body:['Complete 5 gym sessions','Strict calorie discipline','2 HIIT sessions','10 000 steps daily','8h sleep (6 nights)','2 mobility sessions'],
+            mind:['Journal 6×','Wake by 06:30','15-min meditation daily','Deep focus work','Cut a time-wasting habit'],
+            vision:['Message 50 leads','Post 3× of value content','Book 6 discovery calls','Send 4 proposals','Revenue sprint — chase payments'] } },
+  { phase:'Final Shred', primary:'Peak performance — finish every frame', agency:'Big closes in the final stretch', mind:'Complete goals reflection', body:'Sharpen conditioning',
+    tasks:{ body:['Complete 5 gym sessions','2 HIIT sessions','11 000 steps daily','Strict nutrition','8h sleep (6 nights)','2 mobility sessions'],
+            mind:['Journal 7×','15-min meditation daily','Complete a goals reflection','List what to keep & drop','Peak focus week'],
+            vision:['Message 60 leads','Post 4× of value content','Book 8 discovery calls','Send 6 proposals','Close-out overdue deals'] } },
+  { phase:'Final Shred', primary:'Last full week — maximum everything', agency:'High-volume closes, finish strong', mind:'Write year-end / phase reflection', body:'Peak conditioning & nutrition',
+    tasks:{ body:['Complete 6 gym sessions','Strict nutrition','3 cardio sessions','12 000 steps daily','8h sleep (6 nights)','3 mobility sessions'],
+            mind:['Journal 7×','18-min meditation daily','Write your phase reflection','Review every metric','Set your next empire goals'],
+            vision:['Message 70 leads','Post 4× of value content','Book 10 discovery calls','Send 8 proposals','Push for record revenue'] } },
+  { phase:'Final Shred', primary:'Finish strong & set the next empire', agency:'Top performance all week', mind:'Full 20-week review', body:'Peak week, then celebrate',
+    tasks:{ body:['Complete 6 gym sessions (peak)','Hit all nutrition targets','12 000 steps daily','2 cardio sessions','8h sleep (7 nights)','De-load the final 2 days'],
+            mind:['Journal 7×','Complete your full 20-week review','Set the next empire goals','Write what you\'re proud of','Thank someone who helped you'],
+            vision:['Message 80 leads','Post 5× of value content','Book 10 discovery calls','Send 10 proposals','Finish strong + plan the next 20 weeks'] } }
 ];
-const MIND_TASKS = [
-  'Read 20 pages of a self-development book',
-  'Journal 3× this week (reflection or goals)',
-  '10 min meditation or deep breathing',
-  'Screen time under 2h / day — no doom-scroll',
-  'Say your goals out loud every morning'
-];
-const MONEY_TASKS = [
-  'Send 20 outreach messages (DM or email)',
-  'Post 3× on social media with value content',
-  'Book at least 2 sales calls',
-  'Learn 1 new agency skill or watch a training',
-  'Follow up with every lead from last week',
-  'Write a case study or proof-of-concept'
-];
+
+function getWeekTasks(w) {
+  const r = ROADMAP[(w - 1 + ROADMAP.length) % ROADMAP.length];
+  return r ? r.tasks : { body: [], mind: [], vision: [] };
+}
+function getWeekMeta(w) {
+  const r = ROADMAP[(w - 1 + ROADMAP.length) % ROADMAP.length];
+  return r || { phase: '', primary: '', agency: '', mind: '', body: '' };
+}
+function tasksFor(key, w) {
+  const t = getWeekTasks(w);
+  return key === 'p' ? t.body : key === 'm' ? t.mind : t.vision;
+}
 
 // ── localStorage helpers ──
 const KEY = 'empire_v1';
@@ -1133,34 +1222,36 @@ function toggleCheck(idx, weekKey, taskKey, containerId) {
   const pos = arr.indexOf(idx);
   if (pos === -1) arr.push(idx); else arr.splice(pos, 1);
   saveState();
-  const tasks = taskKey === 'p' ? PHYS_TASKS : taskKey === 'm' ? MIND_TASKS : MONEY_TASKS;
-  renderChecklist(containerId, tasks, weekKey, taskKey);
+  renderChecklist(containerId, tasksFor(taskKey, +weekKey), weekKey, taskKey);
   updateBadges();
   updateSnapshots();
+  renderWeekScore();
 }
 
 function updateBadges() {
   const w = curWeek;
-  const pc = getChecks(w, 'p', PHYS_TASKS);
-  const mc = getChecks(w, 'm', MIND_TASKS);
-  const ac = getChecks(w, 'a', MONEY_TASKS);
+  const tw = getWeekTasks(w);
+  const pc = getChecks(w, 'p');
+  const mc = getChecks(w, 'm');
+  const ac = getChecks(w, 'a');
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('pc-badge', pc + '/' + PHYS_TASKS.length);
-  set('mc-badge', mc + '/' + MIND_TASKS.length);
-  set('ac-badge', ac + '/' + MONEY_TASKS.length);
+  set('pc-badge', pc + '/' + tw.body.length);
+  set('mc-badge', mc + '/' + tw.mind.length);
+  set('ac-badge', ac + '/' + tw.vision.length);
 }
 
 function updateSnapshots() {
   const w = curWeek;
-  const pc = getChecks(w, 'p', PHYS_TASKS);
-  const mc = getChecks(w, 'm', MIND_TASKS);
-  const ac = getChecks(w, 'a', MONEY_TASKS);
+  const tw = getWeekTasks(w);
+  const pc = getChecks(w, 'p');
+  const mc = getChecks(w, 'm');
+  const ac = getChecks(w, 'a');
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('snap-phys', pc + '/' + PHYS_TASKS.length);
-  set('snap-mind', mc + '/' + MIND_TASKS.length);
-  set('snap-money', ac + '/' + MONEY_TASKS.length);
+  set('snap-phys', pc + '/' + tw.body.length);
+  set('snap-mind', mc + '/' + tw.mind.length);
+  set('snap-money', ac + '/' + tw.vision.length);
   const total = pc + mc + ac;
-  set('ov-tasks', total + '/18');
+  set('ov-tasks', total + '/' + (tw.body.length + tw.mind.length + tw.vision.length));
 }
 
 // ── save handlers ──
@@ -1177,6 +1268,7 @@ function savePhysique() {
   saveState();
   renderPhysique();
   renderOverview();
+  renderWeekScore();
   toast('Body data saved ✓');
 }
 
@@ -1191,6 +1283,7 @@ function saveMind() {
   saveState();
   renderMind();
   renderOverview();
+  renderWeekScore();
   toast('Mindset data saved ✓');
 }
 
@@ -1206,6 +1299,7 @@ function saveMoney() {
   saveState();
   renderMoney();
   renderOverview();
+  renderWeekScore();
   toast('Vision DZ data saved ✓');
 }
 
@@ -1328,7 +1422,7 @@ function renderPhysique() {
   set('p-wo', pd && pd.workouts != null ? pd.workouts + ' / wk' : '—');
   loadPhysiqueForms();
   buildWeightChart();
-  renderChecklist('phys-checks', PHYS_TASKS, w, 'p');
+  renderChecklist('phys-checks', tasksFor('p', w), w, 'p');
 }
 
 function renderMind() {
@@ -1347,7 +1441,7 @@ function renderMind() {
   set('m-disc', count ? (discSum / count).toFixed(1) + '/10' : '—');
   loadMindForms();
   buildMindChart();
-  renderChecklist('mind-checks', MIND_TASKS, w, 'm');
+  renderChecklist('mind-checks', tasksFor('m', w), w, 'm');
   renderReflectLog();
 }
 
@@ -1380,16 +1474,18 @@ function renderMoney() {
   set('ag-cr', totalCalls > 0 ? Math.round(totalClients / totalCalls * 100) + '%' : '—');
   loadMoneyForms();
   buildRevChart();
-  renderChecklist('money-checks', MONEY_TASKS, w, 'a');
+  renderChecklist('money-checks', tasksFor('a', w), w, 'a');
 }
 
 function renderTasks() {
   const w = curWeek;
-  renderChecklist('all-phys', PHYS_TASKS, w, 'p');
-  renderChecklist('all-mind', MIND_TASKS, w, 'm');
-  renderChecklist('all-money', MONEY_TASKS, w, 'a');
+  renderChecklist('all-phys', tasksFor('p', w), w, 'p');
+  renderChecklist('all-mind', tasksFor('m', w), w, 'm');
+  renderChecklist('all-money', tasksFor('a', w), w, 'a');
   updateBadges();
   renderStreak();
+  renderWeekMeta();
+  renderWeekScore();
 }
 
 function renderStreak() {
@@ -1397,16 +1493,74 @@ function renderStreak() {
   if (!el) return;
   el.innerHTML = Array.from({ length: TOTAL_WEEKS }, (_, i) => {
     const w = i + 1;
-    const pc = getChecks(w, 'p', PHYS_TASKS);
-    const mc = getChecks(w, 'm', MIND_TASKS);
-    const ac = getChecks(w, 'a', MONEY_TASKS);
+    const tw = getWeekTasks(w);
+    const pc = getChecks(w, 'p');
+    const mc = getChecks(w, 'm');
+    const ac = getChecks(w, 'a');
     const total = pc + mc + ac;
-    const isDone = total >= 10;
+    const max = tw.body.length + tw.mind.length + tw.vision.length;
+    const isDone = max > 0 && total >= 0.6 * max;
     return `<div class="streak-day ${isDone ? 'done' : ''}">
       <span class="sd-num">${w}</span>
       <div class="sd-dot"></div>
     </div>`;
   }).join('');
+}
+
+function renderWeekMeta() {
+  const w = curWeek;
+  const meta = getWeekMeta(w);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('rm-week-label', 'Week ' + w + ' of 20');
+  set('rm-phase', meta.phase);
+  set('rm-primary', meta.primary);
+  const el = document.getElementById('week-objectives');
+  if (!el) return;
+  const item = (label, txt, color) => `<div class="row-item"><span class="ri-label">${label} objective</span><span class="ri-val" style="color:${color};text-align:right;max-width:60%">${txt}</span></div>`;
+  el.innerHTML = item('Mind', meta.mind, 'var(--green)')
+    + item('Agency', meta.agency, 'var(--amber)')
+    + item('Body', meta.body, 'var(--purple)');
+}
+
+function computeWeekScore(w) {
+  const tw = getWeekTasks(w);
+  const totalTasks = tw.body.length + tw.mind.length + tw.vision.length;
+  const doneTasks = getChecks(w, 'p') + getChecks(w, 'm') + getChecks(w, 'a');
+  const taskPts = totalTasks ? Math.round(doneTasks / totalTasks * 60) : 0;
+  const pd = state.physique[w];
+  const md = state.mind[w];
+  const ad = state.money[w];
+  const bodyPts = (pd && (pd.weight != null || pd.workouts)) ? 15 : 0;
+  const mindPts = (md && (md.mood || md.focus || md.disc)) ? 10 : 0;
+  const agencyPts = (ad && (ad.rev || ad.leads || ad.clients)) ? 15 : 0;
+  return Math.min(100, taskPts + bodyPts + mindPts + agencyPts);
+}
+
+function renderWeekScore() {
+  const w = curWeek;
+  const score = computeWeekScore(w);
+  const ring = document.getElementById('week-score-ring');
+  if (ring) {
+    const R = 26, C = 2 * Math.PI * R;
+    const fill = C * score / 100, gap = C - fill;
+    const color = score >= 70 ? '#6ee7b7' : score >= 40 ? '#fcd34d' : '#f87171';
+    ring.innerHTML = `<svg width="80" height="80" viewBox="0 0 68 68">
+      <circle cx="34" cy="34" r="${R}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5"/>
+      <circle cx="34" cy="34" r="${R}" fill="none" stroke="${color}" stroke-width="5" stroke-dasharray="${fill.toFixed(1)} ${gap.toFixed(1)}" transform="rotate(-90 34 34)" stroke-linecap="round"/>
+      <text x="34" y="40" text-anchor="middle" font-size="15" font-weight="600" fill="${color}" font-family="'DM Mono',monospace">${score}</text>
+    </svg>`;
+  }
+  const el = document.getElementById('week-score-detail');
+  if (!el) return;
+  const tw = getWeekTasks(w);
+  const totalTasks = tw.body.length + tw.mind.length + tw.vision.length;
+  const doneTasks = getChecks(w, 'p') + getChecks(w, 'm') + getChecks(w, 'a');
+  const pd = state.physique[w], md = state.mind[w], ad = state.money[w];
+  const bodyTxt = (pd && (pd.weight != null || pd.workouts)) ? 'Body logged' : 'Body not logged';
+  const mindTxt = (md && (md.mood || md.focus || md.disc)) ? 'Mind logged' : 'Mind not logged';
+  const agTxt = (ad && (ad.rev || ad.leads || ad.clients)) ? 'Agency logged' : 'Agency not logged';
+  const statusTxt = score >= 70 ? '🟢 On track' : score >= 40 ? '🟡 Needs attention' : '🔴 Off track';
+  el.innerHTML = `${doneTasks}/${totalTasks} tasks done · ${bodyTxt} · ${mindTxt} · ${agTxt}<br><span style="color:var(--text3)">${statusTxt} — tasks 60 · body 15 · mind 10 · agency 15</span>`;
 }
 
 // ═══ PHASE 1: EMPIRE SCORE ═══
@@ -1519,8 +1673,9 @@ function todaysMission() {
 }
 function getUndoneForWeek(w) {
   const out = [];
+  const tw = getWeekTasks(w);
   const all = [
-    { key: 'p', tasks: PHYS_TASKS }, { key: 'm', tasks: MIND_TASKS }, { key: 'a', tasks: MONEY_TASKS }
+    { key: 'p', tasks: tw.body }, { key: 'm', tasks: tw.mind }, { key: 'a', tasks: tw.vision }
   ];
   all.forEach(grp => {
     const done = ((state.checks[w] || {})[grp.key] || []);
