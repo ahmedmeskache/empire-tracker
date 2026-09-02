@@ -689,9 +689,10 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
         <input class="form-input" type="number" id="meal-food-carbs" placeholder="Carbs g">
         <input class="form-input" type="number" id="meal-food-fat" placeholder="Fat g">
       </div>
-      <div class="form-group"><label class="form-label">Servings</label><input class="form-input" type="number" id="meal-food-qty" min="0.1" step="0.1" value="1"></div>
+      <div class="form-group"><label class="form-label">Servings (multiplier)</label><input class="form-input" type="number" id="meal-food-qty" min="0.1" step="0.1" value="1"></div>
       <button class="btn btn-primary" onclick="addMealItem()">Add to Log</button>
-      <div class="sec-title" style="margin:16px 0 10px;font-size:14px"><span class="sw" style="background:var(--indigo)"></span>Quick Add — Common Foods</div>
+      <div class="sec-title" style="margin:16px 0 6px;font-size:14px"><span class="sw" style="background:var(--indigo)"></span>Quick Add — Common Foods</div>
+      <div class="form-group"><label class="form-label">Amount (grams)</label><input class="form-input" type="number" id="meal-food-grams" min="1" step="1" value="100"></div>
       <div class="food-db-list" id="food-db-list"></div>
     </div>
   </div>
@@ -1079,7 +1080,14 @@ function addMealItem() {
   document.getElementById('meal-food-qty').value = '1';
   renderMeals(); renderOverview(); toast('Food added');
 }
-function addQuickFood(food) { const key=todayKey(); if(!state.meals[key]) state.meals[key]={}; if(!state.meals[key][activeMealType]) state.meals[key][activeMealType]=[]; state.meals[key][activeMealType].push({id:Date.now(), name:food.name, cals:food.cals, protein:food.p, carbs:food.c, fat:food.f, qty:1}); saveState(); renderMeals(); renderOverview(); toast(food.name + ' added'); }
+function addQuickFood(food) {
+  const gramsEl = document.getElementById('meal-food-grams');
+  const grams = gramsEl ? (parseFloat(gramsEl.value)||food.per||100) : (food.per||100);
+  const scale = food.unit === 'g' ? (grams / (food.per||100)) : (grams / (food.per||1));
+  const key=todayKey(); if(!state.meals[key]) state.meals[key]={}; if(!state.meals[key][activeMealType]) state.meals[key][activeMealType]=[];
+  state.meals[key][activeMealType].push({id:Date.now(), name:food.name, cals:Math.round(food.cals*scale), protein:+(food.p*scale).toFixed(1), carbs:+(food.c*scale).toFixed(1), fat:+(food.f*scale).toFixed(1), grams, qty:1});
+  saveState(); renderMeals(); renderOverview(); toast(food.name + ' · ' + grams + (food.unit==='g'?'g':'') + ' added');
+}
 function removeMealItem(type, id) { const key=todayKey(); if (state.meals[key] && state.meals[key][type]) { state.meals[key][type] = state.meals[key][type].filter(i => i.id !== id); saveState(); renderMeals(); renderOverview(); } }
 function renderMeals() {
   const de = document.getElementById('meals-date-label'); if (de) de.textContent = fmtDate(todayKey()) + ' · Day ' + getDayNumber();
@@ -1101,9 +1109,12 @@ function renderMeals() {
     macroEl.innerHTML = ring(totals.protein,protTarget,'#10b981','Protein') + ring(totals.carbs,carbTarget,'#6366f1','Carbs') + ring(totals.fat,fatTarget,'#f43f5e','Fat');
   }
   const itemsEl = document.getElementById('meal-items-list');
-  if (itemsEl) { const items = getMealsForDay()[activeMealType]||[]; if (!items.length) itemsEl.innerHTML = '<div class="small txt3" style="text-align:center;padding:16px 0">No items logged for ' + activeMealType + '.</div>'; else itemsEl.innerHTML = items.map(i => `<div class="meal-item"><div class="grow"><div class="meal-item-name">${esc(i.name)}${i.qty>1?' (×'+i.qty+')':''}</div><div class="meal-item-macros">P ${i.protein}g · C ${i.carbs}g · F ${i.fat}g</div></div><div class="meal-item-cals">${i.cals}</div><button class="meal-item-rm" onclick="removeMealItem('${activeMealType}',${i.id})">&times;</button></div>`).join(''); }
+  if (itemsEl) { const items = getMealsForDay()[activeMealType]||[]; if (!items.length) itemsEl.innerHTML = '<div class="small txt3" style="text-align:center;padding:16px 0">No items logged for ' + activeMealType + '.</div>'; else itemsEl.innerHTML = items.map(i => `<div class="meal-item"><div class="grow"><div class="meal-item-name">${esc(i.name)}${i.grams?' <span class="txt3" style="font-size:11px">('+(Math.round(i.grams))+ (i.qty>1?'g ×'+i.qty:'g')+')</span>':i.qty>1?' (×'+i.qty+')':''}</div><div class="meal-item-macros">P ${i.protein}g · C ${i.carbs}g · F ${i.fat}g</div></div><div class="meal-item-cals">${i.cals}</div><button class="meal-item-rm" onclick="removeMealItem('${activeMealType}',${i.id})">&times;</button></div>`).join(''); }
   const dbEl = document.getElementById('food-db-list');
-  if (dbEl) dbEl.innerHTML = FOOD_DB.map(f => `<div class="food-db-item" onclick="addQuickFood(FOOD_DB.find(x=>x.name==='${f.name}'))"><span class="food-db-name">${f.name} <span class="txt3" style="font-size:10px">(${f.per}${f.unit})</span></span><span class="food-db-cals">${f.cals} kcal · P ${f.p}g</span></div>`).join('');
+  if (dbEl) { const gramsEl = document.getElementById('meal-food-grams'); const grams = gramsEl ? (parseFloat(gramsEl.value)||100) : 100;
+    dbEl.innerHTML = FOOD_DB.map(f => { const scale = f.unit === 'g' ? (grams / (f.per||100)) : (grams / (f.per||1)); const gcals = Math.round(f.cals*scale), gprot = (f.p*scale).toFixed(1);
+      return `<div class="food-db-item" onclick="addQuickFood(FOOD_DB.find(x=>x.name==='${f.name}'))"><span class="food-db-name">${f.name} <span class="txt3" style="font-size:10px">(${f.unit==='g'?grams+'g':Math.round(grams)+' items'})</span></span><span class="food-db-cals">${gcals} kcal · P ${gprot}g</span></div>`; }).join('');
+  }
   const histEl = document.getElementById('meals-history');
   if (histEl) { const days=[]; for (let i=6;i>=0;i--) days.push(addDays(todayKey(),-i));
     histEl.innerHTML = days.map(dk => { const dm = state.meals[dk]||{}; let dc=0,dp=0; MEAL_TYPES.forEach(mt => (dm[mt.key]||[]).forEach(i => { dc+=i.cals; dp+=i.protein; }));
