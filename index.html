@@ -395,11 +395,18 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
     </div>
   </div>
 
-  <div class="section">
+  <div class="section" id="weight-log-card" style="display:none">
     <div class="sec-head">
-      <div class="sec-title"><span class="sw" style="background:var(--emerald)"></span>Today's Focus</div>
+      <div class="sec-title"><span class="sw" style="background:var(--indigo)"></span>Log Weekly Weight</div>
+      <span class="badge badge-soft" id="weight-log-days">—</span>
     </div>
-    <div id="mission-list"></div>
+    <div class="card">
+      <div class="small txt2" style="margin-bottom:12px" id="weight-log-hint">It's time to weigh in.</div>
+      <div class="row" style="gap:8px">
+        <input class="form-input" type="number" id="inp-daily-weight" inputmode="decimal" step="0.1" placeholder="e.g. 127.8" style="flex:1">
+        <button class="btn btn-primary" style="width:auto;padding:12px 22px" onclick="saveDailyWeight()">Log Weight</button>
+      </div>
+    </div>
   </div>
 
   <div class="section">
@@ -409,14 +416,6 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
     <div class="card">
       <div class="chart-wrap" style="height:180px"><canvas id="overviewChart"></canvas></div>
     </div>
-  </div>
-
-  <div class="section">
-    <div class="sec-head">
-      <div class="sec-title"><span class="sw" style="background:var(--indigo)"></span>Today's Body Tasks</div>
-      <button class="sec-link" onclick="goPage('roadmap')">All tasks →</button>
-    </div>
-    <div class="checklist" id="home-tasks"></div>
   </div>
 </div>
 
@@ -963,15 +962,6 @@ if (!state._startDate) state._startDate = todayKey();
 if (!state.startStreak) state.startStreak = todayKey();
 if (!state.quickFoods) state.quickFoods = [];
 
-// one-time cleanup: delete all meal records dated before the start of the current month
-if (!state._mealsCleaned) {
-  const now = new Date();
-  const monthStart = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-01';
-  Object.keys(state.meals).forEach(k => { if (k < monthStart) delete state.meals[k]; });
-  state._mealsCleaned = true;
-  saveState();
-}
-
 /* ═══ DATE HELPERS ═══ */
 function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function addDays(key, n) { const d = new Date(key + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
@@ -1059,21 +1049,22 @@ function baseScales(xLabel, ySuffix) {
     y: { ticks: { font:{size:9}, color:'#a8a29e', callback: ySuffix ? v => v + ySuffix : undefined }, grid: { color:'rgba(0,0,0,0.04)' }, border: { color:'#e7e5e4' } }
   };
 }
-function buildOverviewChart() {
+function buildWeightChartInto(chartId, dbId) {
   if (typeof Chart === 'undefined') return;
-  destroyChart('ov');
+  destroyChart(dbId);
   const entries = [];
   Object.keys(state.daily).sort().forEach(k => { const d = state.daily[k]; if (d && d.weight) entries.push({date:k,weight:d.weight}); });
   for (let i = 1; i <= curWeek; i++) { const pd = state.physique[i]; if (pd && pd.weight) entries.push({date:'W'+i,weight:pd.weight}); }
   if (!entries.length) entries.push({date:'Start', weight:state.profile.startWeight || 130});
   const labels = entries.map(e => e.date.length > 5 ? fmtDate(e.date) : e.date);
   const data = entries.map(e => +e.weight.toFixed(1));
-  const ctx = document.getElementById('overviewChart'); if (!ctx) return;
-  charts['ov'] = new Chart(ctx, { type:'line',
+  const ctx = document.getElementById(chartId); if (!ctx) return;
+  charts[dbId] = new Chart(ctx, { type:'line',
     data:{ labels, datasets:[{ data, borderColor:'#6366f1', backgroundColor:'rgba(99,102,241,0.08)', tension:0.35, fill:true, pointRadius:3, borderWidth:2, pointBackgroundColor:'#fff', pointBorderColor:'#6366f1' }] },
     options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales: baseScales(true,'kg') } });
 }
-function buildWeightChart() { buildOverviewChart(); } // same data visual on Body page
+function buildOverviewChart() { buildWeightChartInto('overviewChart','ov'); }
+function buildWeightChart() { buildWeightChartInto('weightChart','w'); }
 function buildRevChart() {
   if (typeof Chart === 'undefined') return;
   destroyChart('rv');
@@ -1203,9 +1194,9 @@ function renderMeals() {
       if (!allKeys.length) rows = '<div class="small txt3" style="text-align:center;padding:12px">No days logged yet.</div>';
       else allKeys.forEach(k => rows += dayRow(k));
     } else {
-      const days=[]; let dk=todayKey(); const cut = todayKey().slice(0,8) + '01';
-      for (let i=0;i<7;i++){ if(dk>=cut) days.push(dk); dk=addDays(dk,-1); }
-      if (!days.length) rows = '<div class="small txt3" style="text-align:center;padding:12px">No days this month yet.</div>';
+      const days=[]; let dk=todayKey();
+      for (let i=0;i<7;i++){ const dm=state.meals[dk]||{}; const has=MEAL_TYPES.some(mt=>(dm[mt.key]||[]).length>0); if(has) days.push(dk); dk=addDays(dk,-1); }
+      if (!days.length) rows = '<div class="small txt3" style="text-align:center;padding:12px">No days logged yet.</div>';
       else rows = days.map(dayRow).join('');
     }
     histEl.innerHTML = rows;
@@ -1355,7 +1346,29 @@ function renderMoney(){
 }
 
 /* ═══ BODY ═══ */
-function saveDailyWeight(){ const wt=parseFloat(document.getElementById('inp-daily-weight').value); if(isNaN(wt)){toast('Enter a weight');return;} const k=todayKey(); if(!state.daily[k]) state.daily[k]={}; state.daily[k].weight=wt; state.profile.currWeight=wt; saveState(); document.getElementById('inp-daily-weight').value=''; renderPhysique(); renderOverview(); toast('Weight saved: '+wt+' kg'); }
+function lastWeightDate() { let last=null; Object.keys(state.daily).forEach(k => { const d=state.daily[k]; if (d && d.weight) last = k; }); return last; }
+function daysSinceLastWeight() { const k=lastWeightDate(); if(!k) return null; const a=new Date(k+'T00:00:00'), b=new Date(); b.setHours(0,0,0,0); return Math.max(0, Math.round((b-a)/86400000)); }
+function canLogWeight() { const d=daysSinceLastWeight(); return d===null || d>=7; }
+function renderWeightLog(){
+  const card=document.getElementById('weight-log-card'); if(!card) return;
+  const days=daysSinceLastWeight();
+  if (canLogWeight()) {
+    card.style.display='';
+    const di=document.getElementById('weight-log-days'); if(di) di.textContent = days===null?'First weigh-in':'Due today';
+    const hi=document.getElementById('weight-log-hint'); if(hi) hi.textContent = lastWeightDate()?('Last logged '+fmtDate(lastWeightDate())+' ('+days+'d ago). It\'s time to weigh in again.'):'Start tracking — log your starting weight.';
+  } else {
+    card.style.display='none';
+  }
+}
+function saveDailyWeight(){
+  const wt=parseFloat(document.getElementById('inp-daily-weight').value);
+  if(isNaN(wt)){toast('Enter a weight');return;}
+  if (!confirm('Log '+wt+' kg?\n\nAre you sure you entered the right number?')) return;
+  const k=todayKey(); if(!state.daily[k]) state.daily[k]={}; state.daily[k].weight=wt; state.profile.currWeight=wt;
+  saveState(); document.getElementById('inp-daily-weight').value='';
+  renderPhysique(); renderOverview(); renderWeightLog();
+  toast('Weight saved: '+wt+' kg ✓');
+}
 function renderPhysique(){
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
   const wt=lastWeight();
@@ -1364,6 +1377,9 @@ function renderPhysique(){
   set('p-lost', lost!=null?(lost>0?'-'+lost+' kg':'+'+Math.abs(lost)+' kg'):'—');
   set('p-start', (state.profile.startWeight||'—')+' kg');
   set('p-target', state.profile.targetWeight?state.profile.targetWeight+' kg':'—');
+  // gate body-page log inputs by 7-day rule
+  const logCard=document.getElementById('body-log-card');
+  if(logCard) logCard.style.display = canLogWeight() ? '' : 'none';
   buildWeightChart();
   renderChecklist('phys-checks', tasksForDay('p',getDayNumber()), todayKey(), 'p');
 }
@@ -1441,14 +1457,13 @@ function renderOverview(){
   const elWd=document.getElementById('ov-wdiff'); if(elWd) elWd.textContent=diff!=null?(diff<=0?diff+' kg lost':'+'+diff+' kg'):(state.profile.startWeight?'starting point':'set a start weight');
   // workouts
   const elWk=document.getElementById('ov-workouts'); if(elWk) elWk.textContent=trainingCount(curWeek);
+  const elTs=document.getElementById('ov-tasks-sub'); if(elTs) elTs.textContent=trainingCount(curWeek)===1?'workout this cycle':'workouts this cycle';
   // empire score
   const s=computeEmpireScore(); const setT=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
   setT('es-overall', s.overall|| '—'); setT('es-mind', s.mind+'%'); setT('es-body', s.body+'%'); setT('es-vision', s.vision+'%');
   const esBar=document.getElementById('es-bar'); if(esBar) esBar.style.width=(s.overall||0)+'%';
   const st=document.getElementById('es-status'); if(st){ if(s.overall>=70){st.textContent='On Track 🟢';st.style.color='var(--emerald)';} else if(s.overall>=40){st.textContent='Needs Attention 🟡';st.style.color='var(--amber)';} else {st.textContent='Falling Behind 🔴';st.style.color='var(--rose)';} }
-  // home tasks
-  renderChecklist('home-tasks', tasksForDay('p',getDayNumber()), todayKey(), 'p');
-  updateBadges();
+  renderWeightLog();
   buildOverviewChart();
 }
 
