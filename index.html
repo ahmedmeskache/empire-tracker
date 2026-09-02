@@ -413,7 +413,7 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 
   <div class="section">
     <div class="sec-head">
-      <div class="sec-title"><span class="sw" style="background:var(--indigo)"></span>Your Week Tasks</div>
+      <div class="sec-title"><span class="sw" style="background:var(--indigo)"></span>Today's Body Tasks</div>
       <button class="sec-link" onclick="goPage('roadmap')">All tasks →</button>
     </div>
     <div class="checklist" id="home-tasks"></div>
@@ -449,7 +449,7 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
     <div class="card"><div class="chart-wrap" style="height:200px"><canvas id="weightChart"></canvas></div></div>
   </div>
   <div class="section">
-    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--emerald)"></span>Body Tasks</div></div>
+    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--emerald)"></span>Today's Body Tasks</div></div>
     <div class="checklist" id="phys-checks"></div>
   </div>
 </div>
@@ -496,7 +496,7 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
     </div>
   </div>
   <div class="section">
-    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--emerald)"></span>Mind Tasks</div></div>
+    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--emerald)"></span>Today's Mind Tasks</div></div>
     <div class="checklist" id="mind-checks"></div>
   </div>
   <div class="section">
@@ -541,7 +541,7 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
     <button class="btn btn-amber" style="margin-top:12px" onclick="addProject()">Add Project</button>
   </div>
   <div class="section">
-    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--amber)"></span>Vision DZ Tasks</div></div>
+    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--amber)"></span>Today's Vision DZ Tasks</div></div>
     <div class="checklist" id="money-checks"></div>
   </div>
 </div>
@@ -549,7 +549,7 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 <!-- ═══ ROADMAP ═══ -->
 <div id="page-roadmap" class="page">
   <div class="page-hero">
-    <div class="eh" id="rm-week-label">Cycle 1 of 20</div>
+    <div class="eh" id="rm-week-label">Today · Day 1</div>
     <h1 id="rm-phase">Foundation</h1>
     <p id="rm-primary">Set your primary objective.</p>
   </div>
@@ -558,19 +558,19 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
     <div id="week-objectives"></div>
   </div>
   <div class="section">
-    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--indigo)"></span>Body Tasks</div><span class="badge badge-soft" id="pc-badge">0/0</span></div>
+    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--indigo)"></span>Today · Body Tasks</div><span class="badge badge-soft" id="pc-badge">0/0</span></div>
     <div class="checklist" id="all-phys"></div>
   </div>
   <div class="section">
-    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--emerald)"></span>Mind Tasks</div><span class="badge badge-green" id="mc-badge">0/0</span></div>
+    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--emerald)"></span>Today · Mind Tasks</div><span class="badge badge-green" id="mc-badge">0/0</span></div>
     <div class="checklist" id="all-mind"></div>
   </div>
   <div class="section">
-    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--amber)"></span>Vision DZ Tasks</div><span class="badge badge-amber" id="ac-badge">0/0</span></div>
+    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--amber)"></span>Today · Vision DZ Tasks</div><span class="badge badge-amber" id="ac-badge">0/0</span></div>
     <div class="checklist" id="all-money"></div>
   </div>
   <div class="section">
-    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--text-3)"></span>20-Cycle Streak</div></div>
+    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--text-3)"></span>Daily Task Streak</div></div>
     <div class="streak-wrap" id="streak-wrap"></div>
   </div>
 </div>
@@ -697,8 +697,11 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
     </div>
   </div>
   <div class="section">
-    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--amber)"></span>7-Day History</div></div>
-    <div class="card" id="meals-history"></div>
+    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--amber)"></span>History</div></div>
+    <div class="card">
+      <div class="meal-tabs" id="history-tabs"></div>
+      <div id="meals-history"></div>
+    </div>
   </div>
 </div>
 
@@ -887,6 +890,53 @@ function getWeekTasks(w) { const r = ROADMAP[(w - 1 + ROADMAP.length) % ROADMAP.
 function getWeekMeta(w) { const r = ROADMAP[(w - 1 + ROADMAP.length) % ROADMAP.length]; return r || { phase:'', primary:'', agency:'', mind:'', body:'' }; }
 function tasksFor(key, w) { const t = getWeekTasks(w); return key === 'p' ? t.body : key === 'm' ? t.mind : t.vision; }
 
+/* ═══ DAILY TASKS — difficulty scales with day number (no reset, plateaus at max) ═══ */
+function dailyDifficulty(day) {
+  const cycles = Math.floor((day - 1) / 140);
+  const p = Math.max(0, Math.min(1, (day - 1) / 139)); // 0..1, reaches max ~day 140 then holds
+  const base = (lo, hi) => Math.round(lo + (hi - lo) * p);
+  return {
+    protein: base(150, 200),
+    steps:   base(8000, 12000),
+    water:   base(2.5, 3.5),
+    sleepH:  base(7, 8),
+    medMin:  base(5, 20),
+    readPg:  base(15, 45),
+    leads:   base(10, 60),
+    contents:base(1, 5),
+    calls:   base(1, 8),
+    prop:    base(1, 6),
+    gymSess: Math.min(1 + cycles, 6),
+    hiitSess: Math.min(1 + cycles, 3)
+  };
+}
+function getDailyTasks(day) {
+  const t = dailyDifficulty(day);
+  const body = [
+    'Complete 1 gym workout' + (t.gymSess>1?' (aim '+t.gymSess+' this cycle)':''),
+    'Eat ' + t.protein + 'g protein',
+    t.steps.toLocaleString() + ' steps',
+    (t.water%1===0?t.water:t.water.toFixed(1)) + 'L water',
+    'Sleep ' + t.sleepH + 'h+ tonight'
+  ];
+  const mind = [
+    'Journal tonight',
+    'Meditate ' + t.medMin + ' min',
+    'Read ' + t.readPg + ' pages',
+    '1 deep-work block',
+    'Morning reflection / state your goals'
+  ];
+  const vision = [
+    'Message ' + t.leads + ' leads',
+    'Create ' + t.contents + ' piece' + (t.contents>1?'s':'') + ' of content',
+    'Book ' + t.calls + ' discovery call' + (t.calls>1?'s':''),
+    'Send ' + t.prop + ' proposal' + (t.prop>1?'s':''),
+    'Deep-work block on a client project'
+  ];
+  return { body, mind, vision };
+}
+function tasksForDay(key, day) { const t = getDailyTasks(day); return key==='p'?t.body:key==='m'?t.mind:t.vision; }
+
 /* ═══ STORAGE ═══ */
 const KEY = 'empire_v1';
 function loadState() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
@@ -911,6 +961,16 @@ if (!state.diary) state.diary = [];
 if (!state.meals) state.meals = {};
 if (!state._startDate) state._startDate = todayKey();
 if (!state.startStreak) state.startStreak = todayKey();
+if (!state.quickFoods) state.quickFoods = [];
+
+// one-time cleanup: delete all meal records dated before the start of the current month
+if (!state._mealsCleaned) {
+  const now = new Date();
+  const monthStart = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-01';
+  Object.keys(state.meals).forEach(k => { if (k < monthStart) delete state.meals[k]; });
+  state._mealsCleaned = true;
+  saveState();
+}
 
 /* ═══ DATE HELPERS ═══ */
 function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
@@ -949,40 +1009,36 @@ function trainingCount(w) {
 }
 
 /* ═══ SCORES ═══ */
+function dayChecksKey() { return todayKey(); }
 function getChecks(w, key) { return ((state.checks[w]||{})[key]||[]).length; }
-function taskTotals(w) { const t = getWeekTasks(w); return { body: t.body.length, mind: t.mind.length, vision: t.vision.length }; }
+function taskTotals(day) { const t = getDailyTasks(day); return { body: t.body.length, mind: t.mind.length, vision: t.vision.length }; }
 function pctDone(done, total) { return total > 0 ? Math.round(done / total * 100) : 0; }
-function weightLoggedThisCycle(w) {
-  const startDay = (w - 1) * 7 + 1, endDay = w * 7;
-  let found = false;
-  Object.keys(state.daily).forEach(k => { const d = getDayNumberAt(k); if (d >= startDay && d <= endDay && state.daily[k].weight) found = true; });
-  return found;
-}
-function getDayNumberAt(key) { const s = new Date(state._startDate + 'T00:00:00'); const t = new Date(key + 'T00:00:00'); return Math.max(1, Math.floor((t - s) / 86400000) + 1); }
+function weightLoggedToday() { const d = state.daily[todayKey()]; return !!(d && d.weight); }
 
-function getPhysScore(w) {
-  const total = taskTotals(w).body, done = getChecks(w, 'p');
+function getPhysScore(day) {
+  const total = taskTotals(day).body, done = getChecks(dayChecksKey(), 'p');
   const checksScore = pctDone(done, total);
-  const weightScore = weightLoggedThisCycle(w) ? 30 : 0;
+  const weightScore = weightLoggedToday() ? 30 : 0;
   return Math.round(Math.min(100, checksScore * 0.7 + weightScore));
 }
-function getMindScore(w) {
-  const d = state.mind[w];
+function getMindScore(day) {
+  const d = state.mind[curWeek];
   const formScore = d && (d.mood || d.focus || d.disc) ? Math.round(((d.mood||0)+(d.focus||0)+(d.disc||0))/3*10) : 0;
-  const total = taskTotals(w).mind, done = getChecks(w, 'm');
+  const total = taskTotals(day).mind, done = getChecks(dayChecksKey(), 'm');
   const checksScore = pctDone(done, total);
   return Math.round(Math.min(100, formScore * 0.6 + checksScore * 0.4));
 }
-function getMoneyScore(w) {
-  const d = state.money[w];
+function getMoneyScore(day) {
+  const d = state.money[curWeek];
   const formScore = d ? (Math.min((d.rev||0)/5000,1)*50 + Math.min((d.leads||0)/20,1)*30 + Math.min((d.clients||0)/2,1)*20) : 0;
-  const total = taskTotals(w).vision, done = getChecks(w, 'a');
+  const total = taskTotals(day).vision, done = getChecks(dayChecksKey(), 'a');
   const checksScore = pctDone(done, total);
   return Math.round(Math.min(100, formScore * 0.6 + checksScore * 0.4));
 }
 
 function computeEmpireScore() {
-  const pp = getPhysScore(curWeek), mm = getMindScore(curWeek), ag = getMoneyScore(curWeek);
+  const day = getDayNumber();
+  const pp = getPhysScore(day), mm = getMindScore(day), ag = getMoneyScore(day);
   const overall = Math.round((pp + mm + ag) / 3);
   return { body: pp, mind: mm, vision: ag, overall };
 }
@@ -1061,8 +1117,22 @@ const FOOD_DB = [
   { name:'Protein Bar', cals:210, p:20, c:22, f:7, per:1, unit:'' }
 ];
 let activeMealType = 'breakfast';
+let mealArchive = false;
 const MEAL_TYPES = [ {key:'breakfast',label:'Breakfast',color:'var(--amber)'}, {key:'lunch',label:'Lunch',color:'var(--emerald)'}, {key:'dinner',label:'Dinner',color:'var(--indigo)'}, {key:'snacks',label:'Snacks',color:'var(--rose)'} ];
 function getMealsForDay() { return state.meals[todayKey()] || {}; }
+function saveAsQuickItem(name, cals, p, c, f) {
+  if (!name) return;
+  const n = String(name).trim().toLowerCase();
+  if (state.quickFoods.some(q => String(q.name).trim().toLowerCase() === n)) return;
+  state.quickFoods.push({ name:String(name).trim(), cals, p, c, f, per:100, unit:'g' });
+  saveState();
+}
+function removeQuickItem(name) { state.quickFoods = state.quickFoods.filter(q => q.name !== name); saveState(); renderMeals(); toast('Removed from your items'); }
+function combinedFoodList() {
+  const list = FOOD_DB.slice();
+  state.quickFoods.forEach(q => { if (!list.some(x => x.name === q.name)) list.push(q); });
+  return list;
+}
 function getMealDayTotals() { const day = getMealsForDay(); let c=0,p=0,ca=0,f=0; MEAL_TYPES.forEach(mt => (day[mt.key]||[]).forEach(i => { c+=i.cals||0; p+=i.protein||0; ca+=i.carbs||0; f+=i.fat||0; })); return { cals:c, protein:p, carbs:ca, fat:f }; }
 function addMealItem() {
   const name = document.getElementById('meal-food-name').value.trim();
@@ -1075,6 +1145,7 @@ function addMealItem() {
   if (cals===0 && p===0 && c===0 && f===0) { toast('Enter calories or macros'); return; }
   const key = todayKey(); if (!state.meals[key]) state.meals[key] = {}; if (!state.meals[key][activeMealType]) state.meals[key][activeMealType] = [];
   state.meals[key][activeMealType].push({ id:Date.now(), name, cals:Math.round(cals*qty), protein:+(p*qty).toFixed(1), carbs:+(c*qty).toFixed(1), fat:+(f*qty).toFixed(1), qty });
+  saveAsQuickItem(name, cals, p, c, f);
   saveState();
   ['meal-food-name','meal-food-cals','meal-food-protein','meal-food-carbs','meal-food-fat'].forEach(i => document.getElementById(i).value = '');
   document.getElementById('meal-food-qty').value = '1';
@@ -1112,14 +1183,32 @@ function renderMeals() {
   if (itemsEl) { const items = getMealsForDay()[activeMealType]||[]; if (!items.length) itemsEl.innerHTML = '<div class="small txt3" style="text-align:center;padding:16px 0">No items logged for ' + activeMealType + '.</div>'; else itemsEl.innerHTML = items.map(i => `<div class="meal-item"><div class="grow"><div class="meal-item-name">${esc(i.name)}${i.grams?' <span class="txt3" style="font-size:11px">('+(Math.round(i.grams))+ (i.qty>1?'g ×'+i.qty:'g')+')</span>':i.qty>1?' (×'+i.qty+')':''}</div><div class="meal-item-macros">P ${i.protein}g · C ${i.carbs}g · F ${i.fat}g</div></div><div class="meal-item-cals">${i.cals}</div><button class="meal-item-rm" onclick="removeMealItem('${activeMealType}',${i.id})">&times;</button></div>`).join(''); }
   const dbEl = document.getElementById('food-db-list');
   if (dbEl) { const gramsEl = document.getElementById('meal-food-grams'); const grams = gramsEl ? (parseFloat(gramsEl.value)||100) : 100;
-    dbEl.innerHTML = FOOD_DB.map(f => { const scale = f.unit === 'g' ? (grams / (f.per||100)) : (grams / (f.per||1)); const gcals = Math.round(f.cals*scale), gprot = (f.p*scale).toFixed(1);
-      return `<div class="food-db-item" onclick="addQuickFood(FOOD_DB.find(x=>x.name==='${f.name}'))"><span class="food-db-name">${f.name} <span class="txt3" style="font-size:10px">(${f.unit==='g'?grams+'g':Math.round(grams)+' items'})</span></span><span class="food-db-cals">${gcals} kcal · P ${gprot}g</span></div>`; }).join('');
+    const list = combinedFoodList();
+    const itemHtml = (f, isUser) => { const scale = f.unit === 'g' ? (grams / (f.per||100)) : (grams / (f.per||1)); const gcals = Math.round(f.cals*scale), gprot = (f.p*scale).toFixed(1);
+      return `<div class="food-db-item" onclick="addQuickFood(combinedFoodList().find(x=>x.name==='${f.name}'))"><span class="food-db-name">${f.name} <span class="txt3" style="font-size:10px">(${f.unit==='g'?grams+'g':Math.round(grams)+' items'})</span></span><span class="food-db-cals">${gcals} kcal · P ${gprot}g</span>${isUser?'<button class="meal-item-rm" style="margin-left:8px" onclick="event.stopPropagation();removeQuickItem(\''+f.name+'\')">&times;</button>':''}</div>`; };
+    const common = FOOD_DB.map(f => itemHtml(f, false)).join('');
+    const user = state.quickFoods.map(q => itemHtml(q, true)).join('');
+    dbEl.innerHTML = (state.quickFoods.length ? '<div class="small txt2" style="margin:8px 0 4px">Your items</div>' + user + '<div class="small txt2" style="margin:12px 0 4px">Common foods</div>' : '') + common;
   }
+  const htabsEl = document.getElementById('history-tabs');
+  if (htabsEl) htabsEl.innerHTML = `<span class="meal-tab ${mealArchive?'':'on'}" onclick="mealArchive=false;renderMeals()">This Week</span><span class="meal-tab ${mealArchive?'on':''}" onclick="mealArchive=true;renderMeals()">All Days</span>`;
   const histEl = document.getElementById('meals-history');
-  if (histEl) { const days=[]; for (let i=6;i>=0;i--) days.push(addDays(todayKey(),-i));
-    histEl.innerHTML = days.map(dk => { const dm = state.meals[dk]||{}; let dc=0,dp=0; MEAL_TYPES.forEach(mt => (dm[mt.key]||[]).forEach(i => { dc+=i.cals; dp+=i.protein; }));
+  if (histEl) {
+    const dayRow = (dk) => { const dm = state.meals[dk]||{}; let dc=0,dp=0; MEAL_TYPES.forEach(mt => (dm[mt.key]||[]).forEach(i => { dc+=i.cals; dp+=i.protein; }));
       if (dc===0) return `<div class="row-item"><span class="ri-label">${fmtDate(dk)}</span><span class="ri-val" style="color:var(--text-3)">no data</span></div>`;
-      return `<div class="row-item"><span class="ri-label">${fmtDate(dk)}</span><span class="ri-val" style="color:${dc<=calTarget?'var(--emerald)':'var(--rose)'}">${dc} kcal · ${Math.round(dp)}g protein</span></div>`; }).join('');
+      return `<div class="row-item"><span class="ri-label">${fmtDate(dk)}</span><span class="ri-val" style="color:${dc<=calTarget?'var(--emerald)':'var(--rose)'}">${dc} kcal · ${Math.round(dp)}g protein</span></div>`; };
+    let rows = '';
+    if (mealArchive) {
+      const allKeys = Object.keys(state.meals).filter(k => { const dm = state.meals[k]; return Object.values(dm).some(arr => (arr||[]).length>0); }).sort();
+      if (!allKeys.length) rows = '<div class="small txt3" style="text-align:center;padding:12px">No days logged yet.</div>';
+      else allKeys.forEach(k => rows += dayRow(k));
+    } else {
+      const days=[]; let dk=todayKey(); const cut = todayKey().slice(0,8) + '01';
+      for (let i=0;i<7;i++){ if(dk>=cut) days.push(dk); dk=addDays(dk,-1); }
+      if (!days.length) rows = '<div class="small txt3" style="text-align:center;padding:12px">No days this month yet.</div>';
+      else rows = days.map(dayRow).join('');
+    }
+    histEl.innerHTML = rows;
   }
 }
 
@@ -1228,8 +1317,8 @@ function toggleCheck(idx, weekKey, taskKey, containerId) {
   const arr=state.checks[weekKey][taskKey]; const pos=arr.indexOf(idx);
   if(pos===-1) arr.push(idx); else arr.splice(pos,1);
   saveState();
-  renderChecklist(containerId, tasksFor(taskKey,+weekKey), weekKey, taskKey);
-  updateBadges(); renderOverview();
+  renderChecklist(containerId, tasksForDay(taskKey, getDayNumber()), weekKey, taskKey);
+  updateBadges(); renderOverview(); renderStreak();
 }
 
 /* ═══ MIND ═══ */
@@ -1247,7 +1336,7 @@ function renderMind(){
   const ld=(id,dis,val)=>{const el=document.getElementById(id),dl=document.getElementById(dis); if(el) el.value=val||5; if(dl) dl.textContent=val||5;};
   ld('inp-mood','mood-val',d.mood); ld('inp-focus','focus-val',d.focus); ld('inp-disc','disc-val',d.disc);
   const ta=document.getElementById('inp-reflect'); if(ta) ta.value=d.reflect||'';
-  renderChecklist('mind-checks', tasksFor('m',curWeek), curWeek, 'm');
+  renderChecklist('mind-checks', tasksForDay('m',getDayNumber()), todayKey(), 'm');
   renderReflectLog();
 }
 function renderReflectLog(){ const entries=[]; for(let i=curWeek;i>=1;i--){ const d=state.mind[i]; if(d&&d.reflect) entries.push({week:i,text:d.reflect}); } const el=document.getElementById('reflect-log'); if(!el) return; el.innerHTML = entries.length? entries.map(e=>`<div class="card" style="padding:14px 16px"><div class="small" style="color:var(--indigo);font-weight:600;margin-bottom:4px">Cycle ${e.week}</div><div class="diary-text">${esc(e.text)}</div></div>`).join('') : '<div class="small txt3">No reflections yet.</div>'; }
@@ -1262,7 +1351,7 @@ function renderMoney(){
   const setv=(id,v)=>{const el=document.getElementById(id); if(el) el.value=v||'';};
   setv('inp-rev',d.rev); setv('inp-leads',d.leads); setv('inp-calls',d.calls); setv('inp-clients',d.clients); setv('inp-hours',d.hours);
   buildRevChart();
-  renderChecklist('money-checks', tasksFor('a',curWeek), curWeek, 'a');
+  renderChecklist('money-checks', tasksForDay('a',getDayNumber()), todayKey(), 'a');
 }
 
 /* ═══ BODY ═══ */
@@ -1276,27 +1365,40 @@ function renderPhysique(){
   set('p-start', (state.profile.startWeight||'—')+' kg');
   set('p-target', state.profile.targetWeight?state.profile.targetWeight+' kg':'—');
   buildWeightChart();
-  renderChecklist('phys-checks', tasksFor('p',curWeek), curWeek, 'p');
+  renderChecklist('phys-checks', tasksForDay('p',getDayNumber()), todayKey(), 'p');
 }
 
 /* ═══ ROADMAP / TASKS ═══ */
-function updateBadges(){ const tw=getWeekTasks(curWeek); const pc=getChecks(curWeek,'p'),mc=getChecks(curWeek,'m'),ac=getChecks(curWeek,'a');
+function updateBadges(){ const t=getDailyTasks(getDayNumber()); const key=todayKey(); const pc=getChecks(key,'p'),mc=getChecks(key,'m'),ac=getChecks(key,'a');
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
-  set('pc-badge',pc+'/'+tw.body.length); set('mc-badge',mc+'/'+tw.mind.length); set('ac-badge',ac+'/'+tw.vision.length); }
+  set('pc-badge',pc+'/'+t.body.length); set('mc-badge',mc+'/'+t.mind.length); set('ac-badge',ac+'/'+t.vision.length); }
 function renderTasks(){
-  renderChecklist('all-phys',tasksFor('p',curWeek),curWeek,'p');
-  renderChecklist('all-mind',tasksFor('m',curWeek),curWeek,'m');
-  renderChecklist('all-money',tasksFor('a',curWeek),curWeek,'a');
+  renderChecklist('all-phys',tasksForDay('p',getDayNumber()),todayKey(),'p');
+  renderChecklist('all-mind',tasksForDay('m',getDayNumber()),todayKey(),'m');
+  renderChecklist('all-money',tasksForDay('a',getDayNumber()),todayKey(),'a');
   updateBadges(); renderStreak(); renderWeekMeta();
   // home tasks = body tasks for quick access
-  renderChecklist('home-tasks',tasksFor('p',curWeek),curWeek,'p');
+  renderChecklist('home-tasks',tasksForDay('p',getDayNumber()),todayKey(),'p');
 }
 function renderStreak(){ const el=document.getElementById('streak-wrap'); if(!el) return;
-  const n = Math.min(curWeek, 40);
-  el.innerHTML = Array.from({length:n},(_,i)=>{ const w=i+1; const tw=getWeekTasks(w); const pc=getChecks(w,'p'),mc=getChecks(w,'m'),ac=getChecks(w,'a'); const total=pc+mc+ac; const max=tw.body.length+tw.mind.length+tw.vision.length; const isDone=max>0 && total>=0.6*max; return `<div class="streak-day ${isDone?'done':''}" title="Cycle ${w}">${w}</div>`; }).join('');
+  const n = 40;
+  const days=[]; let dk=todayKey(); for(let i=0;i<n;i++){ days.push(dk); dk=addDays(dk,-1); }
+  el.innerHTML = days.map((d,i) => {
+    const t=getDailyTasks(getDayNumberAt(d));
+    if(!t) return '';
+    const total=t.body.length+t.mind.length+t.vision.length;
+    const done=getChecks(d,'p')+getChecks(d,'m')+getChecks(d,'a');
+    const isDone=total>0 && done>=0.6*total;
+    return `<div class="streak-day ${isDone?'done':''}" title="${d} · ${done}/${total} tasks">${addDays(d,0).slice(8)}</div>`;
+  }).join('');
 }
+function getDayNumberAt(key) { const s=new Date(state._startDate+'T00:00:00'); const t=new Date(key+'T00:00:00'); return Math.max(1, Math.floor((t - s)/86400000) + 1); }
 function renderWeekMeta(){ const w=curWeek; const meta=getWeekMeta(w); const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
-  set('rm-week-label','Cycle '+w+' of 20'); set('rm-phase',meta.phase); set('rm-primary',meta.primary);
+  const day=getDayNumber();
+  set('rm-week-label','Today · Day '+day+' · Cycle '+curWeek);
+  set('rm-phase',meta.phase);
+  const t=dailyDifficulty(day);
+  set('rm-primary','Daily targets — P '+t.protein+'g · '+t.steps.toLocaleString()+' steps · '+t.leads+' leads');
   const el=document.getElementById('week-objectives'); if(!el) return;
   const item=(label,txt,color)=>`<div class="row-item"><span class="ri-label">${label}</span><span class="ri-val" style="color:${color};text-align:right;max-width:62%">${txt}</span></div>`;
   el.innerHTML = item('Mind',meta.mind,'#10b981') + item('Agency',meta.agency,'#f59e0b') + item('Body',meta.body,'#6366f1');
@@ -1345,33 +1447,29 @@ function renderOverview(){
   const esBar=document.getElementById('es-bar'); if(esBar) esBar.style.width=(s.overall||0)+'%';
   const st=document.getElementById('es-status'); if(st){ if(s.overall>=70){st.textContent='On Track 🟢';st.style.color='var(--emerald)';} else if(s.overall>=40){st.textContent='Needs Attention 🟡';st.style.color='var(--amber)';} else {st.textContent='Falling Behind 🔴';st.style.color='var(--rose)';} }
   // home tasks
-  renderChecklist('home-tasks', tasksFor('p',curWeek), curWeek, 'p');
+  renderChecklist('home-tasks', tasksForDay('p',getDayNumber()), todayKey(), 'p');
   updateBadges();
   buildOverviewChart();
 }
 
 /* ═══ TODAY'S MISSION ═══ */
-function getUndoneTasks(w){
+function getUndoneTasks(){
   const out=[];
-  const tw=getWeekTasks(w);
+  const tw=getDailyTasks(getDayNumber());
+  const key=todayKey();
   const grps=[{key:'p',tasks:tw.body},{key:'m',tasks:tw.mind},{key:'a',tasks:tw.vision}];
-  grps.forEach(g=>{ const done=((state.checks[w]||{})[g.key]||[]); g.tasks.forEach((t,i)=>{ if(!done.includes(i)) out.push({text:t,cat:g.key}); }); });
+  grps.forEach(g=>{ const done=((state.checks[key]||{})[g.key]||[]); g.tasks.forEach((t,i)=>{ if(!done.includes(i)) out.push({text:t,cat:g.key}); }); });
   return out;
 }
 function renderMission(){
   const el=document.getElementById('mission-list'); if(!el) return;
   const items=[];
-  const undone=getUndoneTasks(curWeek);
+  const undone=getUndoneTasks();
   const todayData=state.daily[todayKey()]||{};
   if(!todayData.weight) items.push({text:'Log today\'s weight to keep your streak alive.',cat:'body'});
   const totals=getMealDayTotals();
   if(totals.cals===0) items.push({text:'Log your first meal of the day.',cat:'vision'});
   if(undone.length) items.push({text:undone[0].text,cat:undone[0].cat});
-  while(items.length<3){
-    const fb=['Hit your protein target today.','Take a 20-minute walk.','Do one deep-work block.'];
-    if(!items.find(i=>!i.text)) break;
-    break;
-  }
   const pool=[...undone.map(u=>u), {text:'Log your meals and hit your protein target.',cat:'vision'}, {text:'Take a walk and get your steps in.',cat:'body'}, {text:'Review tomorrow\'s plan tonight.',cat:'mind'}];
   let poolI=0;
   while(items.length<3 && poolI<pool.length){ const it=pool[poolI]; if(!items.find(x=>x.text===it.text)) items.push(it); poolI++; }
