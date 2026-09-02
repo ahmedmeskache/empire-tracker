@@ -464,9 +464,8 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
   </div>
 
   <div class="section">
-    <div class="section-title"><span class="dot" style="background:var(--green)"></span>Fitness Profile</div>
-    <div class="fitness-grid" id="fitness-stats"></div>
-    <div id="maintenance-info"></div>
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>Today's Calories</div>
+    <div id="dash-meal-summary"></div>
   </div>
 
   <div class="section">
@@ -486,69 +485,24 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
   </div>
 
   <div class="section">
-    <div class="section-title"><span class="dot" style="background:var(--red)"></span>Today's check-in <span class="badge badge-p" id="ci-badge" style="margin-left:auto">not logged</span></div>
-    <div class="form-group">
-      <label class="form-label">Weight (kg)</label>
-      <input class="form-input" type="number" id="ci-weight" inputmode="decimal" step="0.1" placeholder="e.g. 129.2">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Mood /10</label>
-      <div class="slider-wrap"><input type="range" min="1" max="10" step="1" value="5" id="ci-mood" oninput="document.getElementById('ci-mood-val').textContent=this.value"><span class="slider-val" id="ci-mood-val">5</span></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Energy /10</label>
-      <div class="slider-wrap"><input type="range" min="1" max="10" step="1" value="5" id="ci-energy" oninput="document.getElementById('ci-energy-val').textContent=this.value"><span class="slider-val" id="ci-energy-val">5</span></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Focus /10</label>
-      <div class="slider-wrap"><input type="range" min="1" max="10" step="1" value="5" id="ci-focus" oninput="document.getElementById('ci-focus-val').textContent=this.value"><span class="slider-val" id="ci-focus-val">5</span></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Calories eaten</label>
-      <input class="form-input" type="number" id="ci-cals" inputmode="numeric" placeholder="e.g. 2200">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Protein eaten (g)</label>
-      <input class="form-input" type="number" id="ci-protein" inputmode="numeric" placeholder="e.g. 160">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Training (sessions today)</label>
-      <input class="form-input" type="number" id="ci-training" inputmode="numeric" min="0" value="0">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Hours worked (Vision DZ)</label>
-      <input class="form-input" type="number" id="ci-hours" inputmode="numeric" step="0.5" value="0">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Leads contacted</label>
-      <input class="form-input" type="number" id="ci-leads" inputmode="numeric" min="0" value="0">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Revenue today (DA)</label>
-      <input class="form-input" type="number" id="ci-rev" inputmode="numeric" min="0" value="0">
-    </div>
-    <button class="save-btn green-btn" onclick="saveDaily()">SAVE TODAY</button>
-  </div>
-
-  <div class="section">
-    <div class="section-title"><span class="dot" style="background:var(--text2)"></span>This week at a glance</div>
+    <div class="section-title"><span class="dot" style="background:var(--text2)"></span>Today at a glance</div>
     <div class="mg" style="margin-bottom: 16px;">
       <div class="mc purple">
         <div class="mc-label">Weight</div>
-        <div class="mc-val" id="ov-weight">130 kg</div>
+        <div class="mc-val" id="ov-weight">—</div>
         <div class="mc-sub" id="ov-wdiff">start</div>
       </div>
       <div class="mc amber">
-        <div class="mc-label">Revenue</div>
-        <div class="mc-val" id="ov-rev">DA 0</div>
-        <div class="mc-sub" id="ov-revtotal">lifetime total</div>
+        <div class="mc-label">Calories Today</div>
+        <div class="mc-val" id="ov-cals-today">—</div>
+        <div class="mc-sub" id="ov-cals-target">/ 3000 kcal</div>
       </div>
     </div>
     <div class="mg" style="margin-bottom: 0;">
-      <div class="mc">
-        <div class="mc-label">Mindset</div>
-        <div class="mc-val" id="ov-mind">—</div>
-        <div class="mc-sub">score / 10</div>
+      <div class="mc green">
+        <div class="mc-label">Protein Today</div>
+        <div class="mc-val" id="ov-protein-today" style="color:var(--green)">—</div>
+        <div class="mc-sub" id="ov-protein-target">/ 280g target</div>
       </div>
       <div class="mc">
         <div class="mc-label">Tasks</div>
@@ -584,7 +538,6 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
     </div>
     <div style="display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--text3)">
       <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:2px;background:var(--purple);display:inline-block"></span>Weight</span>
-      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:2px;background:var(--amber);display:inline-block;border-top:2px dashed var(--amber);height:0"></span>Revenue</span>
     </div>
   </div>
 
@@ -607,46 +560,45 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
   </div>
 </div>
 
-<!-- ── PHYSIQUE ── -->
+<!-- ── BODY ── -->
 <div id="page-body" class="page">
-  <div class="section">
-    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Log physique — week <span id="phys-wk-num">1</span></div>
-    <div class="form-group">
-      <label class="form-label">Weight (kg)</label>
-      <input class="form-input" type="number" id="inp-weight" inputmode="decimal" step="0.1" min="60" max="200" placeholder="e.g. 128.5">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Waist (cm)</label>
-      <input class="form-input" type="number" id="inp-waist" inputmode="decimal" step="0.5" min="60" max="180" placeholder="e.g. 104">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Workouts completed — <span id="wo-val">0</span></label>
-      <div class="slider-wrap"><input type="range" min="0" max="6" step="1" value="0" id="inp-workouts" oninput="document.getElementById('wo-val').textContent=this.value"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Avg daily calories</label>
-      <input class="form-input" type="number" id="inp-cals" inputmode="numeric" min="1000" max="5000" placeholder="e.g. 2250">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Avg sleep (h) — <span id="sl-val">7</span>h</label>
-      <div class="slider-wrap"><input type="range" min="3" max="11" step="0.5" value="7" id="inp-sleep" oninput="document.getElementById('sl-val').textContent=this.value"></div>
-    </div>
-    <button class="save-btn" onclick="savePhysique()">SAVE WEEK</button>
+  <div class="hero">
+    <div class="hero-week">BODY TRACKING</div>
+    <div class="hero-phase">Weight</div>
+    <div class="hero-sub">Log your weight daily. See the trend weekly.</div>
   </div>
 
   <div class="section">
-    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Stats</div>
-    <div class="mg mg-3">
-      <div class="mc purple"><div class="mc-label">Weight</div><div class="mc-val" id="p-weight">—</div></div>
-      <div class="mc"><div class="mc-label">Lost</div><div class="mc-val" id="p-lost" style="color:var(--green)">—</div></div>
-      <div class="mc"><div class="mc-label">Workouts</div><div class="mc-val" id="p-wo">—</div></div>
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Log Today's Weight</div>
+    <div class="mg">
+      <div class="mc purple">
+        <div class="mc-label">Today's Weight</div>
+        <div class="mc-val" id="p-today-weight">—</div>
+      </div>
+      <div class="mc green">
+        <div class="mc-label">Lost from start</div>
+        <div class="mc-val" id="p-lost" style="color:var(--green)">—</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <input class="form-input" type="number" id="inp-daily-weight" inputmode="decimal" step="0.1" placeholder="e.g. 127.8" style="flex:1">
+      <button class="save-btn" onclick="saveDailyWeight()" style="width:auto;padding:0 20px">SAVE</button>
     </div>
   </div>
 
   <div class="section">
-    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Weight trend</div>
-    <div class="chart-wrap" style="height:160px">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Weight Trend</div>
+    <div class="chart-wrap" style="height:180px">
       <canvas id="weightChart" role="img" aria-label="Weight trend chart"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Body Stats</div>
+    <div class="mg mg-3">
+      <div class="mc purple"><div class="mc-label">Start</div><div class="mc-val" id="p-start">—</div></div>
+      <div class="mc"><div class="mc-label">Current</div><div class="mc-val" id="p-current" style="color:var(--green)">—</div></div>
+      <div class="mc"><div class="mc-label">Target</div><div class="mc-val" id="p-target" style="color:var(--amber)">—</div></div>
     </div>
   </div>
 
@@ -1237,8 +1189,8 @@ const DEFAULTS = {
     targetWeight: null,
     height: 175,
     age: 21,
-    calTarget: 2250,
-    proteinTarget: 180,
+    calTarget: 3000,
+    proteinTarget: 280,
     revenueTarget: null,
     clientTarget: null,
     trainingSchedule: ''
@@ -1416,28 +1368,30 @@ function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete chart
 function buildOverviewChart() {
   if (typeof Chart === 'undefined') return;
   destroyChart('ov');
-  const labels = [], wts = [], revs = [];
-  let lastW = state.profile.startWeight || 130;
+  // Use all daily weight entries
+  const entries = [];
+  Object.keys(state.daily).sort().forEach(k => {
+    const d = state.daily[k];
+    if (d && d.weight) entries.push({ date: k, weight: d.weight });
+  });
   for (let i = 1; i <= TOTAL_WEEKS; i++) {
     const pd = state.physique[i];
-    if (pd && pd.weight) lastW = pd.weight;
-    const md = state.money[i];
-    labels.push('W' + i);
-    wts.push(+lastW.toFixed(1));
-    revs.push(+(((md && md.rev) || 0) / 100).toFixed(1));
+    if (pd && pd.weight) entries.push({ date: 'W' + i, weight: pd.weight });
   }
+  if (!entries.length) entries.push({ date: 'Start', weight: state.profile.startWeight || 130 });
+  const labels = entries.map(e => e.date.length > 5 ? fmtDate(e.date) : e.date);
+  const wts = entries.map(e => +e.weight.toFixed(1));
   const ctx = document.getElementById('overviewChart');
   if (!ctx) return;
   charts['ov'] = new Chart(ctx, {
     type: 'line',
     data: { labels, datasets: [
-      { label: 'Weight', data: wts, borderColor: '#c4b5fd', backgroundColor: 'rgba(196,181,253,0.06)', tension: 0.35, fill: true, pointRadius: 2, borderWidth: 1.5 },
-      { label: 'Revenue', data: revs, borderColor: '#fcd34d', backgroundColor: 'rgba(252,211,77,0.06)', tension: 0.35, fill: true, pointRadius: 2, borderWidth: 1.5, borderDash: [4,3] }
+      { label: 'Weight', data: wts, borderColor: '#c4b5fd', backgroundColor: 'rgba(196,181,253,0.06)', tension: 0.35, fill: true, pointRadius: 3, borderWidth: 1.5, pointBackgroundColor: '#c4b5fd' }
     ]},
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
       scales: {
-        x: { ticks: { font: { size: 9 }, color: '#555550', maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } },
-        y: { ticks: { font: { size: 9 }, color: '#555550' }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } }
+        x: { ticks: { font: { size: 9 }, color: '#555550', maxRotation: 45 }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } },
+        y: { ticks: { callback: v => v + 'kg', font: { size: 9 }, color: '#555550' }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } }
       }
     }
   });
@@ -1446,24 +1400,30 @@ function buildOverviewChart() {
 function buildWeightChart() {
   if (typeof Chart === 'undefined') return;
   destroyChart('wt');
-  const labels = [], data = [];
-  let last = state.profile.startWeight || 130;
-  let minW = last, maxW = last;
+  // collect all daily weight entries sorted by date
+  const entries = [];
+  Object.keys(state.daily).sort().forEach(k => {
+    const d = state.daily[k];
+    if (d && d.weight) entries.push({ date: k, weight: d.weight });
+  });
+  // also check physique weekly data as fallback
   for (let i = 1; i <= TOTAL_WEEKS; i++) {
     const pd = state.physique[i];
-    if (pd && pd.weight) { last = pd.weight; if (last < minW) minW = last; if (last > maxW) maxW = last; }
-    labels.push('W' + i);
-    data.push(+last.toFixed(1));
+    if (pd && pd.weight) entries.push({ date: 'W' + i, weight: pd.weight });
   }
-  const pad = Math.max(2, Math.ceil((maxW - minW) * 0.1));
+  if (!entries.length) entries.push({ date: 'Start', weight: state.profile.startWeight || 130 });
+  const labels = entries.map(e => e.date.length > 5 ? fmtDate(e.date) : e.date);
+  const data = entries.map(e => +e.weight.toFixed(1));
+  const minW = Math.min(...data), maxW = Math.max(...data);
+  const pad = Math.max(2, Math.ceil((maxW - minW) * 0.15));
   const ctx = document.getElementById('weightChart');
   if (!ctx) return;
   charts['wt'] = new Chart(ctx, {
     type: 'line',
-    data: { labels, datasets: [{ data, borderColor: '#c4b5fd', backgroundColor: 'rgba(196,181,253,0.08)', tension: 0.35, fill: true, pointRadius: 2, borderWidth: 1.5 }] },
+    data: { labels, datasets: [{ data, borderColor: '#c4b5fd', backgroundColor: 'rgba(196,181,253,0.08)', tension: 0.35, fill: true, pointRadius: 3, borderWidth: 1.5, pointBackgroundColor: '#c4b5fd' }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
       scales: {
-        x: { ticks: { font: { size: 9 }, color: '#555550', maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } },
+        x: { ticks: { font: { size: 9 }, color: '#555550', maxRotation: 45 }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } },
         y: { min: Math.floor(minW - pad), max: Math.ceil(maxW + pad), ticks: { callback: v => v + 'kg', font: { size: 9 }, color: '#555550' }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.08)' } }
       }
     }
@@ -1577,21 +1537,19 @@ function updateSnapshots() {
 }
 
 // ── save handlers ──
-function savePhysique() {
-  const w = curWeek;
-  const wt = parseFloat(document.getElementById('inp-weight').value);
-  state.physique[w] = {
-    weight: isNaN(wt) ? null : wt,
-    waist: parseFloat(document.getElementById('inp-waist').value) || null,
-    workouts: parseInt(document.getElementById('inp-workouts').value) || 0,
-    cals: parseInt(document.getElementById('inp-cals').value) || null,
-    sleep: parseFloat(document.getElementById('inp-sleep').value) || 7
-  };
+function saveDailyWeight() {
+  const wt = parseFloat(document.getElementById('inp-daily-weight').value);
+  if (isNaN(wt)) { toast('Enter a weight'); return; }
+  // save to daily
+  const k = todayKey();
+  if (!state.daily[k]) state.daily[k] = {};
+  state.daily[k].weight = wt;
+  state.profile.currWeight = wt;
   saveState();
+  document.getElementById('inp-daily-weight').value = '';
   renderPhysique();
   renderOverview();
-  renderWeekScore();
-  toast('Body data saved ✓');
+  toast('Weight saved: ' + wt + ' kg');
 }
 
 function saveMind() {
@@ -1626,19 +1584,6 @@ function saveMoney() {
 }
 
 // ── load form values from saved state ──
-function loadPhysiqueForms() {
-  const d = state.physique[curWeek] || {};
-  const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
-  set('inp-weight', d.weight || '');
-  set('inp-waist', d.waist || '');
-  const wo = d.workouts != null ? d.workouts : 0;
-  document.getElementById('inp-workouts').value = wo;
-  document.getElementById('wo-val').textContent = wo;
-  set('inp-cals', d.cals || '');
-  const sl = d.sleep || 7;
-  document.getElementById('inp-sleep').value = sl;
-  document.getElementById('sl-val').textContent = sl;
-}
 function loadMindForms() {
   const d = state.mind[curWeek] || {};
   const setSlider = (id, displayId, val) => {
@@ -1684,24 +1629,22 @@ function renderOverview() {
   }).join('');
   // quote
   document.getElementById('ov-quote').textContent = QUOTES[(curWeek - 1) % QUOTES.length];
-  // fitness stats
+  // meal summary on dashboard
   renderFitnessStats();
   // weight
-  const pd = state.physique[curWeek];
   const curWt = getProfileWeight();
   const wt = curWt ? curWt.toFixed(1) + ' kg' : '—';
   const diff = curWt && state.profile.startWeight ? +(curWt - state.profile.startWeight).toFixed(1) : null;
-  document.getElementById('ov-weight').textContent = wt;
-  document.getElementById('ov-wdiff').textContent = diff !== null ? (diff <= 0 ? diff + ' kg lost' : '+' + diff + ' kg') : 'start';
-  // revenue this week
-  const md = state.money[curWeek];
-  document.getElementById('ov-rev').textContent = 'DA ' + ((md && md.rev) ? md.rev.toLocaleString() : '0');
-  let totalRev = 0;
-  Object.values(state.money).forEach(d => totalRev += (d.rev || 0));
-  document.getElementById('ov-revtotal').textContent = 'DA ' + totalRev.toLocaleString() + ' total';
-  // mindset
-  const ms = getMindScore(curWeek);
-  document.getElementById('ov-mind').textContent = ms ? (ms / 10).toFixed(1) : '—';
+  const elW = document.getElementById('ov-weight'); if (elW) elW.textContent = wt;
+  const elWd = document.getElementById('ov-wdiff'); if (elWd) elWd.textContent = diff !== null ? (diff <= 0 ? diff + ' kg lost' : '+' + diff + ' kg') : 'start';
+  // calories today
+  const todayMeals = getMealDayTotals();
+  const calTarget = state.profile.calTarget || 3000;
+  const protTarget = state.profile.proteinTarget || 280;
+  const elC = document.getElementById('ov-cals-today'); if (elC) elC.textContent = todayMeals.cals;
+  const elCt = document.getElementById('ov-cals-target'); if (elCt) elCt.textContent = '/ ' + calTarget + ' kcal';
+  const elP = document.getElementById('ov-protein-today'); if (elP) elP.textContent = Math.round(todayMeals.protein) + 'g';
+  const elPt = document.getElementById('ov-protein-target'); if (elPt) elPt.textContent = '/ ' + protTarget + 'g target';
   // pillar scores
   const pp = getPhysScore(curWeek), mm = getMindScore(curWeek), ag = getMoneyScore(curWeek);
   document.getElementById('pp-pct').textContent = pp + '%';
@@ -1717,64 +1660,33 @@ function renderOverview() {
 }
 
 function renderFitnessStats() {
-  const el = document.getElementById('fitness-stats');
+  const el = document.getElementById('dash-meal-summary');
   if (!el) return;
-  const w = getProfileWeight();
-  const h = getProfileHeight();
-  const age = getProfileAge();
-  const bmi = calculateBMI();
-  const cat = bmiCategory(bmi);
-  const bmr = calculateBMR();
-  const tdee = calculateTDEE();
-  const ideal = calculateIdealWeight();
-  const bf = calculateBodyFat();
-  const lost = state.profile.startWeight ? +(state.profile.startWeight - w).toFixed(1) : null;
-
+  const totals = getMealDayTotals();
+  const calTarget = state.profile.calTarget || 3000;
+  const protTarget = state.profile.proteinTarget || 280;
+  const calPct = Math.min(100, Math.round(totals.cals / calTarget * 100));
+  const protPct = Math.min(100, Math.round(totals.protein / protTarget * 100));
+  const carbTarget = Math.round(calTarget * 0.45 / 4);
+  const fatTarget = Math.round(calTarget * 0.25 / 9);
   el.innerHTML = `
-    <div class="fs-card purple">
-      <div class="fs-label">Weight</div>
-      <div class="fs-val" style="color:var(--purple)">${w.toFixed(1)} kg</div>
-      <div class="fs-sub">${lost !== null ? (lost > 0 ? '-' + lost + ' kg from start' : lost === 0 ? 'at start weight' : '+' + Math.abs(lost) + ' kg from start') : ''} · Target: ${state.profile.targetWeight ? state.profile.targetWeight + ' kg' : 'not set'}</div>
+    <div class="meal-summary-bar">
+      <div class="meal-sum-item"><div class="meal-sum-val" style="color:${totals.cals > calTarget ? 'var(--red)' : 'var(--amber)'}">${totals.cals}</div><div class="meal-sum-label">Calories</div>
+        <div class="meal-sum-bar"><div class="meal-sum-fill" style="background:var(--amber);width:${calPct}%"></div></div>
+        <div class="meal-sum-label" style="margin-top:2px">/ ${calTarget}</div></div>
+      <div class="meal-sum-item"><div class="meal-sum-val" style="color:${totals.protein >= protTarget ? 'var(--green)' : 'var(--text)'}">${Math.round(totals.protein)}</div><div class="meal-sum-label">Protein</div>
+        <div class="meal-sum-bar"><div class="meal-sum-fill" style="background:var(--green);width:${protPct}%"></div></div>
+        <div class="meal-sum-label" style="margin-top:2px">/ ${protTarget}g</div></div>
+      <div class="meal-sum-item"><div class="meal-sum-val">${Math.round(totals.carbs)}</div><div class="meal-sum-label">Carbs</div>
+        <div class="meal-sum-bar"><div class="meal-sum-fill" style="background:var(--purple);width:${Math.min(100, totals.carbs / carbTarget * 100)}%"></div></div>
+        <div class="meal-sum-label" style="margin-top:2px">/ ${carbTarget}g</div></div>
+      <div class="meal-sum-item"><div class="meal-sum-val">${Math.round(totals.fat)}</div><div class="meal-sum-label">Fat</div>
+        <div class="meal-sum-bar"><div class="meal-sum-fill" style="background:var(--red);width:${Math.min(100, totals.fat / fatTarget * 100)}%"></div></div>
+        <div class="meal-sum-label" style="margin-top:2px">/ ${fatTarget}g</div></div>
     </div>
-    <div class="fs-card ${cat.color === 'var(--green)' ? 'green' : cat.color === 'var(--amber)' ? 'amber' : 'red'}">
-      <div class="fs-label">BMI</div>
-      <div class="fs-val" style="color:${cat.color}">${bmi}</div>
-      <div class="fs-sub">${cat.label} · ${h} cm · ${age}y</div>
-      <span class="fs-tag" style="background:${cat.color}18;color:${cat.color}">${cat.label}</span>
-    </div>
-    <div class="fs-card green">
-      <div class="fs-label">BMR</div>
-      <div class="fs-val" style="color:var(--green)">${bmr}</div>
-      <div class="fs-sub">kcal/day · Mifflin-St Jeor</div>
-    </div>
-    <div class="fs-card amber">
-      <div class="fs-label">Maintenance</div>
-      <div class="fs-val" style="color:var(--amber)">${tdee}</div>
-      <div class="fs-sub">kcal/day · TDEE</div>
-    </div>
-    <div class="fs-card purple">
-      <div class="fs-label">Target Intake</div>
-      <div class="fs-val" style="color:var(--purple)">${state.profile.calTarget || 2250}</div>
-      <div class="fs-sub">kcal/day · ${caloriesToDeficit() > 0 ? '-' + caloriesToDeficit() + ' kcal deficit' : caloriesToDeficit() < 0 ? '+' + Math.abs(caloriesToDeficit()) + ' kcal surplus' : 'at maintenance'}</div>
-    </div>
-    <div class="fs-card green">
-      <div class="fs-label">Body Fat</div>
-      <div class="fs-val" style="color:var(--green)">${bf}%</div>
-      <div class="fs-sub">BMI-based estimate</div>
-    </div>
+    <div style="text-align:center;font-size:12px;color:var(--text2);padding:4px 0">${calTarget - totals.cals > 0 ? '<span style="color:var(--green)">' + (calTarget - totals.cals) + ' kcal left</span>' : totals.cals > calTarget ? '<span style="color:var(--red)">' + (totals.cals - calTarget) + ' kcal over</span>' : '<span style="color:var(--amber)">At target</span>'} · ${Math.round(totals.protein)}g / ${protTarget}g protein</div>
+    <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:4px">Log meals in the Meals tab to track calories</div>
   `;
-
-  // maintenance info bar
-  const mEl = document.getElementById('maintenance-info');
-  if (mEl) {
-    const def = caloriesToDeficit();
-    const protPct = state.profile.proteinTarget ? Math.round((state.profile.proteinTarget * 4) / (state.profile.calTarget || 2250) * 100) : 32;
-    mEl.innerHTML = `
-      <div class="maint-bar"><div class="dot" style="background:var(--green)"></div><span>Protein target: <strong>${state.profile.proteinTarget || 180}g/day</strong> (${protPct}% of cals)</span></div>
-      <div class="maint-bar"><div class="dot" style="background:var(--amber)"></div><span>Ideal weight range: <strong>${ideal.low} - ${ideal.high} kg</strong> (BMI 18.5-24.9)</span></div>
-      <div class="maint-bar"><div class="dot" style="background:var(--purple)"></div><span>Water: <strong>3-4L/day</strong> · Sleep: <strong>7-8h</strong> · Steps: <strong>8,000-12,000</strong></span></div>
-    `;
-  }
 }
 
 function renderRings(pp, mm, ag) {
@@ -1800,16 +1712,17 @@ function renderRings(pp, mm, ag) {
 function renderPhysique() {
   const w = curWeek;
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('phys-wk-num', w);
   set('phys-tasks-wk', w);
-  const pd = state.physique[w];
-  set('p-weight', pd && pd.weight ? pd.weight.toFixed(1) + ' kg' : '—');
-  if (pd && pd.weight) {
-    const lost = ((state.profile.startWeight || 130) - pd.weight).toFixed(1);
-    set('p-lost', lost > 0 ? '-' + lost + ' kg' : '+' + Math.abs(lost) + ' kg');
-  } else set('p-lost', '—');
-  set('p-wo', pd && pd.workouts != null ? pd.workouts + ' / wk' : '—');
-  loadPhysiqueForms();
+  // today's weight
+  const todayW = lastWeight();
+  const elTW = document.getElementById('p-today-weight'); if (elTW) elTW.textContent = todayW ? todayW.toFixed(1) + ' kg' : '—';
+  // lost from start
+  const lost = todayW && state.profile.startWeight ? (state.profile.startWeight - todayW).toFixed(1) : null;
+  const elL = document.getElementById('p-lost'); if (elL) elL.textContent = lost !== null ? (lost > 0 ? '-' + lost + ' kg' : '+' + Math.abs(lost) + ' kg') : '—';
+  // body stats
+  const elS = document.getElementById('p-start'); if (elS) elS.textContent = (state.profile.startWeight || '—') + ' kg';
+  const elC = document.getElementById('p-current'); if (elC) elC.textContent = todayW ? todayW.toFixed(1) + ' kg' : '—';
+  const elT = document.getElementById('p-target'); if (elT) elT.textContent = state.profile.targetWeight ? state.profile.targetWeight + ' kg' : '—';
   buildWeightChart();
   renderChecklist('phys-checks', tasksFor('p', w), w, 'p');
 }
@@ -2522,49 +2435,7 @@ function renderMeals() {
   }
 }
 
-// ═══ DAILY CHECK-IN ═══
-function saveDaily() {
-  const k = todayKey();
-  const num = id => { const v = document.getElementById(id).value; return v === '' || v == null ? null : parseFloat(v); };
-  const int = (id, def) => { const v = document.getElementById(id).value; return (v === '' || v == null) ? (def != null ? def : 0) : parseInt(v) || 0; };
-  const d = state.daily[k] || {};
-  const wt = num('ci-weight');
-  if (wt != null) d.weight = wt;
-  const set = {};
-  ['mood','energy','focus'].forEach(f => { const v = int('ci-' + f, 5); if (v) set[f] = v; });
-  set.calories = num('ci-cals');
-  set.protein = num('ci-protein');
-  set.training = int('ci-training', 0);
-  set.hours = num('ci-hours');
-  set.leads = int('ci-leads', 0);
-  set.rev = num('ci-rev');
-  Object.assign(d, set);
-  // update profile current weight if logged
-  if (wt != null) state.profile.currWeight = wt;
-  state.daily[k] = d;
-  saveState();
-  loadDaily();
-  renderOverview();
-  renderEmpire();
-  renderGoals();
-  toast('Today saved ✓');
-}
-function loadDaily() {
-  const d = state.daily[todayKey()] || {};
-  const set = (id, v, def) => { const el = document.getElementById(id); if (el) el.value = (v != null ? v : (def != null ? def : '')); };
-  set('ci-weight', d.weight != null ? d.weight : '');
-  set('ci-mood', d.mood || 5); if (d.mood) document.getElementById('ci-mood-val').textContent = d.mood;
-  set('ci-energy', d.energy || 5); if (d.energy) document.getElementById('ci-energy-val').textContent = d.energy;
-  set('ci-focus', d.focus || 5); if (d.focus) document.getElementById('ci-focus-val').textContent = d.focus;
-  set('ci-cals', d.calories != null ? d.calories : '');
-  set('ci-protein', d.protein != null ? d.protein : '');
-  set('ci-training', d.training != null ? d.training : 0);
-  set('ci-hours', d.hours != null ? d.hours : 0);
-  set('ci-leads', d.leads != null ? d.leads : 0);
-  set('ci-rev', d.rev != null ? d.rev : 0);
-  const badge = document.getElementById('ci-badge');
-  if (badge) badge.textContent = (d.mood || d.weight != null) ? 'logged ✓' : 'not logged';
-}
+// ═══ DAILY CHECK-IN (removed — weight now logged on Body page) ═══
 
 // ═══ SETTINGS ═══
 function loadSettings() {
@@ -2592,8 +2463,8 @@ function saveSettings() {
   p.currWeight = val('set-currweight');
   p.targetWeight = val('set-targetweight');
   p.height = val('set-height');
-  p.calTarget = val('set-caltarget') || 2250;
-  p.proteinTarget = val('set-proteintarget') || 180;
+  p.calTarget = val('set-caltarget') || 3000;
+  p.proteinTarget = val('set-proteintarget') || 280;
   p.revenueTarget = val('set-revtarget');
   p.clientTarget = val('set-clienttarget');
   saveState();
@@ -2634,7 +2505,6 @@ function renderAll() {
   renderMind();
   renderMoney();
   renderTasks();
-  loadDaily();
   renderEmpire();
   renderGoals();
   renderHabits();
