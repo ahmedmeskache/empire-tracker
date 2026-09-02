@@ -192,6 +192,7 @@ textarea.form-input { resize: none; min-height: 90px; line-height: 1.5; }
 .btn-green { background: var(--emerald); color: #fff; }
 .btn-amber { background: var(--amber); color: #fff; }
 .btn-ghost { background: none; border-color: var(--border-strong); color: var(--text-2); }
+.btn-danger { background: var(--rose); color: #fff; }
 
 /* ── badges / chips ── */
 .badge { font-family: 'DM Mono', monospace; font-size: 10px; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.5px; font-weight: 500; }
@@ -736,6 +737,13 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
   <div class="section">
     <button class="btn btn-primary" onclick="saveSettings()">Save Profile</button>
   </div>
+  <div class="section">
+    <div class="sec-head"><div class="sec-title"><span class="sw" style="background:var(--rose)"></span>Danger Zone</div></div>
+    <div class="card">
+      <div class="small" style="color:var(--text-2);margin-bottom:12px">Reset everything: clears all days, cycles, tasks, logs, meals, projects and starts fresh. You will lose all progress.</div>
+      <button class="btn btn-danger" onclick="hardReset()">Reset Everything</button>
+    </div>
+  </div>
 </div>
 
 </main>
@@ -765,8 +773,9 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 
 const TOTAL_WEEKS = 20;
 const TOTAL_DAYS = 140;
+const CYCLE_DAYS = 7;
 
-// current week = derived from day number (continuous, auto-advancing)
+// current week = derived from day number (continuous, auto-advancing, no cap)
 let curWeek = null;
 
 const QUOTES = [
@@ -911,7 +920,7 @@ function esc(s) { return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g
 
 /* ═══ DAY / WEEK (continuous — auto-advancing) ═══ */
 function getDayNumber() { if (!state._startDate) return 1; const s = new Date(state._startDate+'T00:00:00'); const now = new Date(); now.setHours(0,0,0,0); return Math.max(1, Math.floor((now - s)/86400000) + 1); }
-function setCurWeek() { curWeek = Math.min(TOTAL_WEEKS, Math.ceil(getDayNumber() / 7)); }
+function setCurWeek() { curWeek = Math.ceil(getDayNumber() / CYCLE_DAYS); }
 
 /* ═══ TOAST ═══ */
 function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(()=>el.classList.remove('show'), 2200); }
@@ -939,10 +948,37 @@ function trainingCount(w) {
 }
 
 /* ═══ SCORES ═══ */
-function getPhysScore(w) { const d = state.physique[w]; if (!d) return 0; const wo = Math.min((d.workouts || 0)/4,1)*40; const cal = d.cals ? (Math.abs(d.cals-(state.profile.calTarget||2250)) < 300 ? 30 : 10) : 0; const sl = d.sleep ? (d.sleep >= 7 ? 30 : Math.round(d.sleep/7*30)) : 0; return Math.round(wo+cal+sl); }
-function getMindScore(w) { const d = state.mind[w]; if (!d) return 0; return Math.round(((d.mood||0)+(d.focus||0)+(d.disc||0))/3*10); }
-function getMoneyScore(w) { const d = state.money[w]; if (!d) return 0; const r = Math.min((d.rev||0)/5000,1)*50; const l = Math.min((d.leads||0)/20,1)*30; const cl = Math.min((d.clients||0)/2,1)*20; return Math.round(r+l+cl); }
 function getChecks(w, key) { return ((state.checks[w]||{})[key]||[]).length; }
+function taskTotals(w) { const t = getWeekTasks(w); return { body: t.body.length, mind: t.mind.length, vision: t.vision.length }; }
+function pctDone(done, total) { return total > 0 ? Math.round(done / total * 100) : 0; }
+function weightLoggedThisCycle(w) {
+  const startDay = (w - 1) * 7 + 1, endDay = w * 7;
+  let found = false;
+  Object.keys(state.daily).forEach(k => { const d = getDayNumberAt(k); if (d >= startDay && d <= endDay && state.daily[k].weight) found = true; });
+  return found;
+}
+function getDayNumberAt(key) { const s = new Date(state._startDate + 'T00:00:00'); const t = new Date(key + 'T00:00:00'); return Math.max(1, Math.floor((t - s) / 86400000) + 1); }
+
+function getPhysScore(w) {
+  const total = taskTotals(w).body, done = getChecks(w, 'p');
+  const checksScore = pctDone(done, total);
+  const weightScore = weightLoggedThisCycle(w) ? 30 : 0;
+  return Math.round(Math.min(100, checksScore * 0.7 + weightScore));
+}
+function getMindScore(w) {
+  const d = state.mind[w];
+  const formScore = d && (d.mood || d.focus || d.disc) ? Math.round(((d.mood||0)+(d.focus||0)+(d.disc||0))/3*10) : 0;
+  const total = taskTotals(w).mind, done = getChecks(w, 'm');
+  const checksScore = pctDone(done, total);
+  return Math.round(Math.min(100, formScore * 0.6 + checksScore * 0.4));
+}
+function getMoneyScore(w) {
+  const d = state.money[w];
+  const formScore = d ? (Math.min((d.rev||0)/5000,1)*50 + Math.min((d.leads||0)/20,1)*30 + Math.min((d.clients||0)/2,1)*20) : 0;
+  const total = taskTotals(w).vision, done = getChecks(w, 'a');
+  const checksScore = pctDone(done, total);
+  return Math.round(Math.min(100, formScore * 0.6 + checksScore * 0.4));
+}
 
 function computeEmpireScore() {
   const pp = getPhysScore(curWeek), mm = getMindScore(curWeek), ag = getMoneyScore(curWeek);
@@ -971,7 +1007,7 @@ function buildOverviewChart() {
   destroyChart('ov');
   const entries = [];
   Object.keys(state.daily).sort().forEach(k => { const d = state.daily[k]; if (d && d.weight) entries.push({date:k,weight:d.weight}); });
-  for (let i = 1; i <= TOTAL_WEEKS; i++) { const pd = state.physique[i]; if (pd && pd.weight) entries.push({date:'W'+i,weight:pd.weight}); }
+  for (let i = 1; i <= curWeek; i++) { const pd = state.physique[i]; if (pd && pd.weight) entries.push({date:'W'+i,weight:pd.weight}); }
   if (!entries.length) entries.push({date:'Start', weight:state.profile.startWeight || 130});
   const labels = entries.map(e => e.date.length > 5 ? fmtDate(e.date) : e.date);
   const data = entries.map(e => +e.weight.toFixed(1));
@@ -985,7 +1021,7 @@ function buildRevChart() {
   if (typeof Chart === 'undefined') return;
   destroyChart('rv');
   const labels = [], data = [];
-  for (let i = 1; i <= TOTAL_WEEKS; i++) { labels.push('C'+i); data.push((state.money[i]||{}).rev || 0); }
+  for (let i = 1; i <= curWeek; i++) { labels.push('C'+i); data.push((state.money[i]||{}).rev || 0); }
   const ctx = document.getElementById('revChart'); if (!ctx) return;
   charts['rv'] = new Chart(ctx, { type:'bar',
     data:{ labels, datasets:[{ data, backgroundColor:'rgba(245,158,11,0.4)', borderColor:'#f59e0b', borderWidth:1, borderRadius:4 }] },
@@ -1190,7 +1226,7 @@ function saveMind() { const w=curWeek; state.mind[w]={ mood:parseInt(document.ge
 function renderMind(){
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
   let moodSum=0,focusSum=0,discSum=0,count=0;
-  for(let i=1;i<=TOTAL_WEEKS;i++){ const d=state.mind[i]; if(d&&d.mood){ moodSum+=d.mood; focusSum+=d.focus; discSum+=d.disc; count++; } }
+  for(let i=1;i<=curWeek;i++){ const d=state.mind[i]; if(d&&d.mood){ moodSum+=d.mood; focusSum+=d.focus; discSum+=d.disc; count++; } }
   set('m-mood', count?(moodSum/count).toFixed(1)+'/10':'—');
   set('m-focus', count?(focusSum/count).toFixed(1)+'/10':'—');
   set('m-disc', count?(discSum/count).toFixed(1)+'/10':'—');
@@ -1203,13 +1239,13 @@ function renderMind(){
   renderChecklist('mind-checks', tasksFor('m',curWeek), curWeek, 'm');
   renderReflectLog();
 }
-function renderReflectLog(){ const entries=[]; for(let i=TOTAL_WEEKS;i>=1;i--){ const d=state.mind[i]; if(d&&d.reflect) entries.push({week:i,text:d.reflect}); } const el=document.getElementById('reflect-log'); if(!el) return; el.innerHTML = entries.length? entries.map(e=>`<div class="card" style="padding:14px 16px"><div class="small" style="color:var(--indigo);font-weight:600;margin-bottom:4px">Cycle ${e.week}</div><div class="diary-text">${esc(e.text)}</div></div>`).join('') : '<div class="small txt3">No reflections yet.</div>'; }
+function renderReflectLog(){ const entries=[]; for(let i=curWeek;i>=1;i--){ const d=state.mind[i]; if(d&&d.reflect) entries.push({week:i,text:d.reflect}); } const el=document.getElementById('reflect-log'); if(!el) return; el.innerHTML = entries.length? entries.map(e=>`<div class="card" style="padding:14px 16px"><div class="small" style="color:var(--indigo);font-weight:600;margin-bottom:4px">Cycle ${e.week}</div><div class="diary-text">${esc(e.text)}</div></div>`).join('') : '<div class="small txt3">No reflections yet.</div>'; }
 
 /* ═══ VISION ═══ */
 function saveMoney(){ const w=curWeek; state.money[w]={ rev:parseFloat(document.getElementById('inp-rev').value)||0, leads:parseInt(document.getElementById('inp-leads').value)||0, calls:parseInt(document.getElementById('inp-calls').value)||0, clients:parseInt(document.getElementById('inp-clients').value)||0, hours:parseInt(document.getElementById('inp-hours').value)||0 }; saveState(); renderMoney(); renderOverview(); toast('Vision DZ saved ✓'); }
 function renderMoney(){
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
-  let tr=0,tc=0,tl=0,tca=0; for(let i=1;i<=TOTAL_WEEKS;i++){ const d=state.money[i]; if(d){ tr+=(d.rev||0); tc+=(d.clients||0); tl+=(d.leads||0); tca+=(d.calls||0); } }
+  let tr=0,tc=0,tl=0,tca=0; for(let i=1;i<=curWeek;i++){ const d=state.money[i]; if(d){ tr+=(d.rev||0); tc+=(d.clients||0); tl+=(d.leads||0); tca+=(d.calls||0); } }
   set('ag-rev','DA '+tr.toLocaleString()); set('ag-clients',tc); set('ag-leads',tl); set('ag-cr', tca>0?Math.round(tc/tca*100)+'%':'—');
   const d=state.money[curWeek]||{};
   const setv=(id,v)=>{const el=document.getElementById(id); if(el) el.value=v||'';};
@@ -1245,7 +1281,8 @@ function renderTasks(){
   renderChecklist('home-tasks',tasksFor('p',curWeek),curWeek,'p');
 }
 function renderStreak(){ const el=document.getElementById('streak-wrap'); if(!el) return;
-  el.innerHTML = Array.from({length:TOTAL_WEEKS},(_,i)=>{ const w=i+1; const tw=getWeekTasks(w); const pc=getChecks(w,'p'),mc=getChecks(w,'m'),ac=getChecks(w,'a'); const total=pc+mc+ac; const max=tw.body.length+tw.mind.length+tw.vision.length; const isDone=max>0 && total>=0.6*max; return `<div class="streak-day ${isDone?'done':''}" title="Cycle ${w}">${w}</div>`; }).join('');
+  const n = Math.min(curWeek, 40);
+  el.innerHTML = Array.from({length:n},(_,i)=>{ const w=i+1; const tw=getWeekTasks(w); const pc=getChecks(w,'p'),mc=getChecks(w,'m'),ac=getChecks(w,'a'); const total=pc+mc+ac; const max=tw.body.length+tw.mind.length+tw.vision.length; const isDone=max>0 && total>=0.6*max; return `<div class="streak-day ${isDone?'done':''}" title="Cycle ${w}">${w}</div>`; }).join('');
 }
 function renderWeekMeta(){ const w=curWeek; const meta=getWeekMeta(w); const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
   set('rm-week-label','Cycle '+w+' of 20'); set('rm-phase',meta.phase); set('rm-primary',meta.primary);
@@ -1257,13 +1294,15 @@ function renderWeekMeta(){ const w=curWeek; const meta=getWeekMeta(w); const set
 /* ═══ DASHBOARD ═══ */
 function greeting(){ const h=new Date().getHours(); if(h<12) return 'Good morning'; if(h<18) return 'Good afternoon'; return 'Good evening'; }
 function renderHeroPhase(){
-  let phase=PHASES[0]; for(const p of PHASES){ if(p.weeks.includes(curWeek)){ phase=p; break; } }
+  const wc = ((curWeek - 1) % 20) + 1;
+  const cycleNo = Math.ceil(curWeek / 20);
+  let phase=PHASES[0]; for(const p of PHASES){ if(p.weeks.includes(wc)){ phase=p; break; } }
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
-  set('ov-day-num', getDayNumber()); set('ov-day-of','DAY '+getDayNumber()+' OF '+TOTAL_DAYS);
+  set('ov-day-num', getDayNumber()+' · Cycle '+curWeek); set('ov-day-of','DAY '+getDayNumber());
   set('ov-phase', getWeekMeta(curWeek).primary); set('ov-sub', phase.sub);
   set('hero-greeting', greeting()+', '+ (state.profile.name||'Operator'));
-  set('hero-phase-tag', phase.name);
-  const pb=document.getElementById('phase-bar'); if(pb) pb.innerHTML=PHASES.map(p=>{ const isOn=p.weeks.includes(curWeek), isDone=p.weeks[p.weeks.length-1]<curWeek; return `<div class="phase-seg ${isDone?'done':isOn?'on':''}"></div>`; }).join('');
+  set('hero-phase-tag', phase.name + (cycleNo>1?' ×'+cycleNo:''));
+  const pb=document.getElementById('phase-bar'); if(pb) pb.innerHTML=PHASES.map(p=>{ const isOn=p.weeks.includes(wc), isDone=p.weeks[p.weeks.length-1]<wc; return `<div class="phase-seg ${isDone?'done':isOn?'on':''}"></div>`; }).join('');
   const hdrD=document.getElementById('hdr-date'); if(hdrD) hdrD.textContent=fmtLong(todayKey());
   const st=document.getElementById('hdr-streak'); if(st) st.innerHTML='<svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg><span>'+computeStreak()+'</span>';
 }
@@ -1352,6 +1391,13 @@ function saveSettings(){
 }
 
 function setHTML(id,html){const el=document.getElementById(id); if(el) el.innerHTML=html;}
+
+function hardReset(){
+  const ok = confirm('Reset EVERYTHING?\nAll days, cycles, tasks, logs, meals and projects will be permanently erased and you will start from Day 1. This cannot be undone.');
+  if (!ok) return;
+  try { localStorage.removeItem(KEY); } catch(e) {}
+  location.reload();
+}
 
 function renderAll(){
   renderOverview(); renderPhysique(); renderMind(); renderMoney(); renderTasks(); renderGoals();
